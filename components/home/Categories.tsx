@@ -45,21 +45,15 @@ export default async function Categories() {
       className="w-full overflow-x-clip bg-background"
     >
       <div className="site-container">
-        <div className="mb-3.5 flex items-center justify-between gap-3 sm:mb-4">
+        <div className="mb-3.5 sm:mb-4">
           <h2 className="text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-xl">
             Shop by Category
           </h2>
-          <Link
-            href="/products"
-            className="text-xs font-bold text-[#4F46E5] transition hover:text-[#3730A3] sm:text-sm"
-          >
-            View All →
-          </Link>
         </div>
 
-        {/* Mode 1: Horizontal Scrollable Text-Only Pills */}
+        {/* Mode 1: Horizontal Scrollable Text-Only Slider */}
         {displayMode === "text-only" ? (
-          <div className="-mx-4 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-4 flex touch-pan-x snap-x snap-mandatory items-center gap-2 overflow-x-auto scroll-smooth px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             <Link
               href="/products"
               className="shrink-0 snap-start rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#4338CA] sm:text-sm"
@@ -77,8 +71,8 @@ export default async function Categories() {
             ))}
           </div>
         ) : (
-          /* Mode 2: Clean Borderless Category Tiles (No Outer Box) */
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] sm:mx-0 sm:gap-5 sm:px-0 [&::-webkit-scrollbar]:hidden">
+          /* Mode 2: Clean Borderless Horizontal Slider (No View All) */
+          <div className="-mx-4 flex touch-pan-x snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth px-4 pb-1.5 [scrollbar-width:none] sm:mx-0 sm:gap-5 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {categories.map((category, index) => {
               const tint =
                 tileTints[index % tileTints.length] ??
