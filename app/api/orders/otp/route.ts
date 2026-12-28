@@ -65,9 +65,9 @@ async function sendOrderOtpEmail(
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp = getClientIp(req);
+    const burstClientIp = getClientIp(req);
     const burstLimit = checkRateLimit(
-      `otp:burst:${clientIp}`,
+      `otp:burst:${burstClientIp}`,
       MAX_OTP_PER_IP_WINDOW,
       OTP_RATE_WINDOW_MS
     );
