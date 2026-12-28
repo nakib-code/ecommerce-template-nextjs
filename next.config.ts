@@ -40,7 +40,7 @@ const r2Hostname = (() => {
 })();
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  ...(process.env.VERCEL ? {} : { output: "standalone" }),
   poweredByHeader: false,
 
   images: {
