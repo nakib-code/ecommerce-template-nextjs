@@ -101,31 +101,32 @@ export default function HeroSlide({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 md:gap-4"
+          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
         >
           {/* Button 1 (Primary) */}
           <Link
             href={primaryHref}
             className="
               inline-flex
+              min-h-[42px]
               items-center
               justify-center
               rounded-lg
-              bg-primary
-              px-4
-              py-2
-              text-xs
-              font-semibold
+              bg-[#4F46E5]
+              px-5
+              py-2.5
+              text-sm
+              font-bold
               text-white
-              shadow-md
+              shadow-lg
+              shadow-indigo-950/30
               transition
-              hover:scale-105
-              hover:shadow-lg
-              sm:rounded-xl
-              sm:px-5
+              hover:bg-[#4338CA]
+              active:scale-[0.98]
+              sm:min-h-[46px]
+              sm:px-6
               sm:py-2.5
-              sm:text-sm
-              md:px-7
+              md:px-8
               md:py-3
               md:text-base
             "
@@ -134,12 +135,9 @@ export default function HeroSlide({
 
             <ArrowRight
               className="
-                ml-1.5
-                h-3.5
-                w-3.5
-                sm:ml-2
-                sm:h-4
-                sm:w-4
+                ml-2
+                h-4
+                w-4
                 md:h-5
                 md:w-5
               "
@@ -151,26 +149,27 @@ export default function HeroSlide({
             href={secondaryHref}
             className="
               inline-flex
+              min-h-[42px]
               items-center
               justify-center
               rounded-lg
               border
-              border-white/55
-              bg-black/40
-              px-4
-              py-2
-              text-xs
+              border-white/65
+              bg-white/15
+              px-5
+              py-2.5
+              text-sm
               font-semibold
               text-white
-              backdrop-blur-sm
+              backdrop-blur-md
               transition
               hover:bg-white
-              hover:text-black
-              sm:rounded-xl
-              sm:px-5
+              hover:text-[#0F172A]
+              active:scale-[0.98]
+              sm:min-h-[46px]
+              sm:px-6
               sm:py-2.5
-              sm:text-sm
-              md:px-7
+              md:px-8
               md:py-3
               md:text-base
             "

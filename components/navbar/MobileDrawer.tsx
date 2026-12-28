@@ -90,7 +90,7 @@ export default function MobileDrawer({
             flex
             shrink-0
             items-center
-            gap-0.5
+            gap-2
           "
         >
           {/* Language Switcher */}
@@ -107,35 +107,41 @@ export default function MobileDrawer({
             className="
               relative
               flex
-              h-9
-              w-9
+              h-10
+              w-10
               shrink-0
               items-center
               justify-center
-              rounded-full
+              rounded-lg
+              border
+              border-amber-200/80
+              bg-amber-50
+              text-amber-700
               transition-colors
-              hover:bg-slate-100
+              hover:bg-amber-100
+              hover:text-amber-900
             "
           >
-            <ShoppingBag size={20} />
+            <ShoppingBag size={19} strokeWidth={2.2} />
 
             {totalItems > 0 && (
               <span
                 className="
                   absolute
-                  -right-1
-                  -top-1
+                  -right-1.5
+                  -top-1.5
                   flex
                   h-5
                   min-w-5
                   items-center
                   justify-center
-                  rounded-full
-                  bg-red-600
+                  rounded-md
+                  bg-rose-600
                   px-1
                   text-[10px]
                   font-bold
                   text-white
+                  shadow-xs
                 "
               >
                 {totalItems > 99
@@ -153,13 +159,17 @@ export default function MobileDrawer({
             onClick={() => setOpen(true)}
             aria-label="Open menu"
             className="
-              h-11
-              w-11
+              h-10
+              w-10
               shrink-0
-              rounded-full
+              rounded-lg
+              bg-[#0F172A]
+              text-white
+              hover:bg-[#4F46E5]
+              hover:text-white
             "
           >
-            <Menu size={24} />
+            <Menu size={20} strokeWidth={2.2} />
           </Button>
         </div>
       </div>

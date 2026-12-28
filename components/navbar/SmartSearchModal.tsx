@@ -66,9 +66,9 @@ export default function SmartSearchModal() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search products"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-slate-100 hover:text-black sm:h-10 sm:w-10"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sky-200/80 bg-sky-50 text-sky-700 transition hover:bg-sky-100 hover:text-sky-900"
       >
-        <Search size={19} />
+        <Search size={19} strokeWidth={2.2} />
       </button>
 
       {open && (

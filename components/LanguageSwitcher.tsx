@@ -7,17 +7,17 @@ export default function LanguageSwitcher() {
 
   return (
     <div
-      className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold"
+      className="inline-flex h-10 items-center rounded-lg border border-indigo-200/80 bg-indigo-50/70 p-1 text-xs font-bold"
       role="group"
       aria-label="Language switcher"
     >
       <button
         type="button"
         onClick={() => setLocale("en")}
-        className={`rounded-full px-2 py-0.5 text-[11px] transition sm:px-2.5 sm:py-1 sm:text-xs ${
+        className={`flex h-full items-center justify-center rounded-md px-2.5 text-xs font-bold transition ${
           locale === "en"
-            ? "bg-black text-white shadow-xs"
-            : "text-slate-600 hover:text-black"
+            ? "bg-[#4F46E5] text-white shadow-xs"
+            : "text-slate-600 hover:text-indigo-700"
         }`}
       >
         EN
@@ -25,10 +25,10 @@ export default function LanguageSwitcher() {
       <button
         type="button"
         onClick={() => setLocale("bn")}
-        className={`rounded-full px-2 py-0.5 text-[11px] transition sm:px-2.5 sm:py-1 sm:text-xs ${
+        className={`flex h-full items-center justify-center rounded-md px-2.5 text-xs font-bold transition ${
           locale === "bn"
-            ? "bg-black text-white shadow-xs"
-            : "text-slate-600 hover:text-black"
+            ? "bg-[#4F46E5] text-white shadow-xs"
+            : "text-slate-600 hover:text-indigo-700"
         }`}
       >
         বাংলা

@@ -36,15 +36,15 @@ export default function ProductShowcaseTabs({
             {locale === "bn" ? "জনপ্রিয় প্রোডাক্টসমূহ" : "Featured Products"}
           </h2>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-md border border-slate-200 bg-white p-1">
+          <div className="flex items-center justify-between gap-2 sm:justify-end">
+            <div className="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white p-1 shadow-xs">
               <button
                 type="button"
                 onClick={() => setActiveTab("featured")}
-                className={`rounded px-3.5 py-1.5 text-xs font-bold transition sm:text-sm ${
+                className={`flex h-full items-center rounded-md px-3.5 text-xs font-bold transition sm:px-4 sm:text-sm ${
                   activeTab === "featured"
-                    ? "bg-[#0F172A] text-white"
-                    : "text-slate-600 hover:text-black"
+                    ? "bg-[#4F46E5] text-white shadow-xs"
+                    : "text-slate-600 hover:text-[#4F46E5]"
                 }`}
               >
                 {locale === "bn" ? "ফিচার্ড" : "Featured"}
@@ -53,9 +53,9 @@ export default function ProductShowcaseTabs({
               <button
                 type="button"
                 onClick={() => setActiveTab("flash")}
-                className={`inline-flex items-center gap-1 rounded px-3.5 py-1.5 text-xs font-bold transition sm:text-sm ${
+                className={`inline-flex h-full items-center gap-1.5 rounded-md px-3.5 text-xs font-bold transition sm:px-4 sm:text-sm ${
                   activeTab === "flash"
-                    ? "bg-[#E11D48] text-white"
+                    ? "bg-[#E11D48] text-white shadow-xs"
                     : "text-slate-600 hover:text-[#E11D48]"
                 }`}
               >
@@ -66,7 +66,7 @@ export default function ProductShowcaseTabs({
 
             <Link
               href="/products"
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white sm:text-sm"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 text-xs font-bold text-[#4F46E5] transition hover:border-[#4F46E5] hover:bg-[#4F46E5] hover:text-white sm:px-4 sm:text-sm"
             >
               {locale === "bn" ? "সব দেখুন" : "Shop All"}
               <ArrowRight className="h-3.5 w-3.5" />
