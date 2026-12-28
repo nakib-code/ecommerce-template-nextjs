@@ -74,8 +74,9 @@ export default function CreateProductPage() {
         const json = await res.json();
         const list: Category[] = Array.isArray(json?.data) ? json.data : [];
         setCategories(list);
-        if (list.length > 0) {
-          setCategory(list[0].name);
+        const firstCategory = list[0];
+        if (firstCategory) {
+          setCategory(firstCategory.name);
         }
       } catch {
         toast.error("Failed to load categories");

@@ -31,7 +31,7 @@ function sanitizeFileExt(fileName: string, mimeType: string): string {
     return mimeMap[mimeType];
   }
   const match = fileName.toLowerCase().match(/\.([a-z0-9]{2,5})$/);
-  return match ? match[1] : "webp";
+  return match?.[1] || "webp";
 }
 
 function getR2Config() {
@@ -77,7 +77,7 @@ function buildAwsV4Headers(params: {
 
   const sortedKeys = Object.keys(headers).sort();
   const canonicalHeaders = sortedKeys
-    .map((k) => `${k}:${headers[k].trim()}\n`)
+    .map((k) => `${k}:${(headers[k] ?? "").trim()}\n`)
     .join("");
   const signedHeaders = sortedKeys.join(";");
 

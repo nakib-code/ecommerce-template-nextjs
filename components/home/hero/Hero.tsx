@@ -56,7 +56,7 @@ export default function Hero({ banners, template = "carousel" }: Props) {
 
   // Template 2: Split Modern (Left Copy + CTA, Right Sharp Image)
   if (template === "split") {
-    const primary = banners[0];
+    const primary = banners[0]!;
     return (
       <section className="w-full border-b border-slate-200/70 bg-white">
         <div className="mx-auto grid max-w-[1600px] items-center gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-10 lg:py-14">
@@ -106,8 +106,9 @@ export default function Hero({ banners, template = "carousel" }: Props) {
 
   // Template 3: Bento Grid (8-col Slider + 4-col Stacked Side Cards)
   if (template === "bento") {
-    const sideTop = banners[1] ?? banners[0];
-    const sideBottom = banners[2] ?? banners[0];
+    const primary = banners[0]!;
+    const sideTop = banners[1] ?? primary;
+    const sideBottom = banners[2] ?? primary;
 
     return (
       <section className="w-full py-4 sm:py-6">
