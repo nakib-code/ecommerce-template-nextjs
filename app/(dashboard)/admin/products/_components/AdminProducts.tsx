@@ -11,6 +11,7 @@ import {
   PRODUCT_PLACEMENT_LABELS,
   PRODUCT_PLACEMENTS,
 } from "@/lib/product-placement";
+import { useLanguage } from "@/providers/LanguageProvider";
 import type { ProductPlacement } from "@/types";
 
 import ProductStats, {
@@ -35,6 +36,8 @@ interface PaginationInfo {
 }
 
 export default function AdminProducts() {
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const [products, setProducts] = useState<Product[]>([]);
 
   const [search, setSearch] = useState("");
@@ -395,21 +398,21 @@ export default function AdminProducts() {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Products
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+            {isBn ? "প্রোডাক্টসমূহ" : "Products"}
           </h1>
 
           <p className="mt-1 text-sm text-slate-500">
-            Manage your store products,
-            featured products and flash
-            sales.
+            {isBn
+              ? "আপনার স্টোরের প্রোডাক্ট, ফিচার্ড আইটেম ও ফ্ল্যাশ সেল ম্যানেজ করুন।"
+              : "Manage your store products, featured products and flash sales."}
           </p>
         </div>
 
-        <Button asChild>
+        <Button asChild className="rounded-md bg-indigo-600 hover:bg-indigo-700">
           <Link href="/admin/products/create">
             <Plus className="mr-2 h-4 w-4" />
-            Add Product
+            {isBn ? "প্রোডাক্ট যোগ করুন" : "Add Product"}
           </Link>
         </Button>
       </div>
@@ -425,8 +428,8 @@ export default function AdminProducts() {
             onChange={(event) =>
               setSearch(event.target.value)
             }
-            placeholder="Search products..."
-            className="pl-9"
+            placeholder={isBn ? "প্রোডাক্ট খুঁজুন..." : "Search products..."}
+            className="rounded-md bg-white pl-9"
           />
         </div>
 
@@ -437,32 +440,39 @@ export default function AdminProducts() {
               setPlacementFilter("all");
               setPage(1);
             }}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               placementFilter === "all"
-                ? "bg-black text-white"
+                ? "bg-indigo-600 text-white"
                 : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-black"
             }`}
           >
-            All Placements
+            {isBn ? "সব প্রোডাক্ট" : "All Placements"}
           </button>
 
-          {PRODUCT_PLACEMENTS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => {
-                setPlacementFilter(option);
-                setPage(1);
-              }}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                placementFilter === option
-                  ? "bg-black text-white"
-                  : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-black"
-              }`}
-            >
-              {PRODUCT_PLACEMENT_LABELS[option]}
-            </button>
-          ))}
+          {PRODUCT_PLACEMENTS.map((option) => {
+            const bnLabels: Record<ProductPlacement, string> = {
+              main: "মেইন স্টোর",
+              combo: "শুধু কম্বো",
+              both: "মেইন + কম্বো",
+            };
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  setPlacementFilter(option);
+                  setPage(1);
+                }}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  placementFilter === option
+                    ? "bg-indigo-600 text-white"
+                    : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-black"
+                }`}
+              >
+                {isBn ? bnLabels[option] : PRODUCT_PLACEMENT_LABELS[option]}
+              </button>
+            );
+          })}
         </div>
       </div>
 

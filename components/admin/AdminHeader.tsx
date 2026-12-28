@@ -4,11 +4,15 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/providers/LanguageProvider";
 
 import AdminSidebar from "./AdminSidebar";
 
 export default function AdminHeader() {
   const { data: session } = useSession();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const name = session?.user?.name || "Admin";
@@ -28,14 +32,18 @@ export default function AdminHeader() {
           </button>
 
           <div>
-            <h1 className="text-base font-bold sm:text-lg">Admin Dashboard</h1>
+            <h1 className="text-base font-bold sm:text-lg">
+              {isBn ? "অ্যাডমিন ড্যাশবোর্ড" : "Admin Dashboard"}
+            </h1>
             <p className="hidden text-xs text-slate-500 sm:block">
-              Manage your e-commerce store
+              {isBn ? "আপনার ই-কমার্স স্টোর ম্যানেজ করুন" : "Manage your e-commerce store"}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher />
+
           <div className="hidden text-right sm:block">
             <p className="text-sm font-semibold">{name}</p>
             <p className="text-xs text-slate-500">{email}</p>

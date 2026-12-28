@@ -3,20 +3,30 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Menu,
-  X,
   ChevronDown,
+  Home,
+  Info,
+  Layers,
+  Menu,
+  Package,
+  PhoneCall,
   ShoppingBag,
+  Store,
+  Truck,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useCartHydrated, useCartStore } from "@/store/useCartStore";
 import { useCategories } from "@/hooks/useCategories";
+import { useLanguage } from "@/providers/LanguageProvider";
 
 import Logo from "./Logo";
 import { navLinks } from "./nav-links";
 import UserProfileDropdown from "./UserProfileDropdown";
 import SearchBar from "./SearchBar";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SmartSearchModal from "./SmartSearchModal";
 
 interface MobileDrawerProps {
   siteName?: string;
@@ -27,6 +37,8 @@ export default function MobileDrawer({
   siteName = "NAKIVO",
   logoUrl = "",
 }: MobileDrawerProps) {
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const [open, setOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
 
@@ -78,9 +90,15 @@ export default function MobileDrawer({
             flex
             shrink-0
             items-center
-            gap-1
+            gap-0.5
           "
         >
+          {/* Language Switcher */}
+          <LanguageSwitcher />
+
+          {/* Mobile Quick Search */}
+          <SmartSearchModal />
+
           {/* Cart */}
 
           <Link
@@ -89,8 +107,8 @@ export default function MobileDrawer({
             className="
               relative
               flex
-              h-11
-              w-11
+              h-9
+              w-9
               shrink-0
               items-center
               justify-center
@@ -99,7 +117,7 @@ export default function MobileDrawer({
               hover:bg-slate-100
             "
           >
-            <ShoppingBag size={22} />
+            <ShoppingBag size={20} />
 
             {totalItems > 0 && (
               <span
@@ -180,32 +198,22 @@ export default function MobileDrawer({
           w-80
           max-w-[85vw]
           flex-col
-          bg-white
+          bg-[#0F172A]
+          text-slate-200
           shadow-2xl
           transition-transform
           duration-300
           ease-in-out
-          ${
-            open
-              ? "translate-x-0"
-              : "-translate-x-full"
-          }
+          ${open ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-        {/* Drawer Header */}
-
-        <div
-          className="
-            flex
-            shrink-0
-            items-center
-            justify-between
-            border-b
-            p-5
-          "
-        >
-          <div className="min-w-0">
+        {/* Drawer Header with Logo & Brand Name */}
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Logo siteName={siteName} logoUrl={logoUrl} />
+            <span className="truncate text-base font-extrabold tracking-tight text-white">
+              {siteName}
+            </span>
           </div>
 
           <Button
@@ -213,88 +221,57 @@ export default function MobileDrawer({
             size="icon"
             onClick={closeDrawer}
             aria-label="Close menu"
-            className="shrink-0 rounded-full"
+            className="shrink-0 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white"
           >
-            <X size={24} />
+            <X size={22} />
           </Button>
         </div>
 
         {/* Search */}
-
-        <div className="shrink-0 border-b p-4">
+        <div className="shrink-0 border-b border-slate-800 p-4">
           <SearchBar onSearch={closeDrawer} />
         </div>
 
-        {/* Navigation */}
-
-        <div className="flex-1 overflow-y-auto p-5">
+        {/* Colorful Navigation */}
+        <div className="flex-1 overflow-y-auto p-4">
           <nav className="space-y-1">
             {navLinks.map((item) => {
-              {/* Categories */}
-
               if (item.title === "Categories") {
                 return (
                   <div key={item.title}>
                     <button
                       type="button"
                       onClick={() =>
-                        setCategoryOpen(
-                          (previous) => !previous
-                        )
+                        setCategoryOpen((previous) => !previous)
                       }
-                      className="
-                        flex
-                        w-full
-                        items-center
-                        justify-between
-                        rounded-lg
-                        px-3
-                        py-3
-                        text-left
-                        font-semibold
-                        text-slate-800
-                        transition-colors
-                        hover:bg-slate-100
-                      "
+                      className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-sm font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
                     >
-                      <span>Categories</span>
+                      <span className="flex items-center gap-3">
+                        <Layers className="h-4 w-4 text-teal-400" />
+                        {isBn ? "ক্যাটাগরি" : "Categories"}
+                      </span>
 
                       <ChevronDown
-                        size={18}
-                        className={`
-                          transition-transform
-                          duration-200
-                          ${
-                            categoryOpen
-                              ? "rotate-180"
-                              : ""
-                          }
-                        `}
+                        size={17}
+                        className={`text-slate-400 transition-transform duration-200 ${
+                          categoryOpen ? "rotate-180" : ""
+                        }`}
                       />
                     </button>
 
                     {categoryOpen && (
-                      <div
-                        className="
-                          ml-3
-                          mt-1
-                          space-y-1
-                          border-l
-                          border-slate-200
-                          pl-3
-                        "
-                      >
+                      <div className="ml-4 mt-1 space-y-1 border-l border-slate-700 pl-3">
                         {categoriesLoading ? (
-                          <div className="px-3 py-2 text-sm text-slate-400">
-                            Loading categories...
+                          <div className="px-3 py-2 text-xs text-slate-400">
+                            {isBn ? "লোড হচ্ছে..." : "Loading categories..."}
                           </div>
                         ) : categoriesError ? (
-                          <div className="px-3 py-2 text-sm text-red-500">
-                            Failed to load categories
+                          <div className="px-3 py-2 text-xs text-rose-400">
+                            {isBn ? "লোড করা যায়নি" : "Failed to load categories"}
                           </div>
                         ) : categories.length === 0 ? (
-                          <div className="px-3 py-2 text-sm text-slate-400">
-                            No categories found
+                          <div className="px-3 py-2 text-xs text-slate-400">
+                            {isBn ? "কোনো ক্যাটাগরি নেই" : "No categories found"}
                           </div>
                         ) : (
                           categories.map((category) => (
@@ -302,18 +279,7 @@ export default function MobileDrawer({
                               key={category._id}
                               href={`/category/${category.slug}`}
                               onClick={closeDrawer}
-                              className="
-                                block
-                                rounded-lg
-                                px-3
-                                py-2.5
-                                text-sm
-                                font-medium
-                                text-slate-600
-                                transition-colors
-                                hover:bg-slate-100
-                                hover:text-black
-                              "
+                              className="block rounded-md px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
                             >
                               {category.name}
                             </Link>
@@ -325,38 +291,53 @@ export default function MobileDrawer({
                 );
               }
 
-              {/* Normal Links */}
-
               if (!("href" in item)) {
                 return null;
               }
+
+              const meta: Record<
+                string,
+                { icon: typeof Home; color: string; bn: string }
+              > = {
+                Home: { icon: Home, color: "text-sky-400", bn: "হোম" },
+                Shop: { icon: Store, color: "text-indigo-400", bn: "শপ" },
+                Combo: { icon: Package, color: "text-amber-400", bn: "কম্বো অফার" },
+                About: { icon: Info, color: "text-violet-400", bn: "আমাদের সম্পর্কে" },
+                Contact: { icon: PhoneCall, color: "text-emerald-400", bn: "যোগাযোগ" },
+              };
+              const m = meta[item.title] ?? {
+                icon: Store,
+                color: "text-slate-400",
+                bn: item.title,
+              };
+              const Icon = m.icon;
 
               return (
                 <Link
                   key={item.title}
                   href={item.href}
                   onClick={closeDrawer}
-                  className="
-                    block
-                    rounded-lg
-                    px-3
-                    py-3
-                    font-semibold
-                    text-slate-800
-                    transition-colors
-                    hover:bg-slate-100
-                    hover:text-black
-                  "
+                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
                 >
-                  {item.title}
+                  <Icon className={`h-4 w-4 ${m.color}`} />
+                  {isBn ? m.bn : item.title}
                 </Link>
               );
             })}
+
+            {/* Track Order Shortcut */}
+            <Link
+              href="/track"
+              onClick={closeDrawer}
+              className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
+            >
+              <Truck className="h-4 w-4 text-rose-400" />
+              {isBn ? "অর্ডার ট্র্যাক করুন" : "Track Order"}
+            </Link>
           </nav>
 
           {/* User */}
-
-          <div className="mt-5 border-t pt-5">
+          <div className="mt-5 border-t border-slate-800 pt-4">
             <UserProfileDropdown />
           </div>
         </div>

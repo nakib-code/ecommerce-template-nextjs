@@ -18,6 +18,52 @@ const ProductImageSchema = new Schema(
   }
 );
 
+const ProductVariantSchema = new Schema(
+  {
+    sku: {
+      type: String,
+      required: true,
+      trim: true,
+      uppercase: true,
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 100,
+    },
+    color: {
+      type: String,
+      trim: true,
+    },
+    size: {
+      type: String,
+      trim: true,
+    },
+    price: {
+      type: Number,
+      min: 0,
+    },
+    costPrice: {
+      type: Number,
+      min: 0,
+    },
+    stock: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+    },
+    image: {
+      type: String,
+      trim: true,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
 const ProductSchema: Schema<IProduct> = new Schema(
   {
     // Product Information
@@ -28,16 +74,40 @@ const ProductSchema: Schema<IProduct> = new Schema(
       maxlength: 150,
     },
 
+    titleBn: {
+      type: String,
+      trim: true,
+      maxlength: 180,
+    },
+
     description: {
       type: String,
       required: [true, "Please provide a description"],
       trim: true,
     },
 
-    // Pricing
+    descriptionBn: {
+      type: String,
+      trim: true,
+    },
+
+    // SKU & Pricing
+    sku: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      sparse: true,
+      unique: true,
+    },
+
     price: {
       type: Number,
       required: [true, "Please provide a price"],
+      min: 0,
+    },
+
+    costPrice: {
+      type: Number,
       min: 0,
     },
 
@@ -54,6 +124,17 @@ const ProductSchema: Schema<IProduct> = new Schema(
       required: [true, "Please specify stock"],
       default: 0,
       min: 0,
+    },
+
+    lowStockThreshold: {
+      type: Number,
+      default: 5,
+      min: 0,
+    },
+
+    variants: {
+      type: [ProductVariantSchema],
+      default: [],
     },
 
     // Storefront Placement
@@ -122,6 +203,17 @@ const ProductSchema: Schema<IProduct> = new Schema(
     flashSaleEnd: {
       type: Date,
     },
+
+    // AI Smart Search metadata (Bangla + Banglish + English tags & 768-dim embedding)
+    searchTags: {
+      type: [String],
+      default: [],
+    },
+
+    searchEmbedding: {
+      type: [Number],
+      select: false,
+    },
   },
 
   {
@@ -135,6 +227,7 @@ ProductSchema.index({ isFeatured: 1, createdAt: -1 });
 ProductSchema.index({ isFlashSale: 1, flashSaleStart: 1, flashSaleEnd: 1 });
 ProductSchema.index({ price: 1, createdAt: -1 });
 ProductSchema.index({ stock: 1 });
+ProductSchema.index({ "variants.sku": 1 });
 ProductSchema.index({ placement: 1, stock: 1, createdAt: -1 });
 
 const Product: Model<IProduct> =

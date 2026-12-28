@@ -37,6 +37,7 @@ import {
   MAX_HERO_IMAGE_SIZE,
 } from "@/lib/hero";
 import type { HeroBanner } from "@/types/hero.types";
+import HeroTemplateSelector from "@/components/admin/HeroTemplateSelector";
 
 function sortBanners(list: HeroBanner[]): HeroBanner[] {
   return [...list].sort(
@@ -379,12 +380,15 @@ export default function HeroListPage() {
         </div>
 
         <Link href="/admin/hero/create">
-          <Button>
+          <Button className="rounded-md bg-indigo-600 hover:bg-indigo-700">
             <Plus className="mr-2 h-4 w-4" />
             Add Hero
           </Button>
         </Link>
       </div>
+
+      {/* 1-Click Hero Layout Template Switcher */}
+      <HeroTemplateSelector />
 
       {heroes.length === 0 ? (
         <Card>

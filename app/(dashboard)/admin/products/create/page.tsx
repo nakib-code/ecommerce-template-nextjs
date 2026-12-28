@@ -1,48 +1,29 @@
 "use client";
 
-import {
-  ChangeEvent,
-  FormEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   ImagePlus,
   Loader2,
+  Package,
+  Plus,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   PRODUCT_PLACEMENT_LABELS,
   PRODUCT_PLACEMENTS,
 } from "@/lib/product-placement";
+import { useLanguage } from "@/providers/LanguageProvider";
 import type { ProductPlacement } from "@/types";
 
 interface Category {
   _id: string;
   name: string;
   slug: string;
-  description?: string;
-  image?: string;
 }
 
 const MAX_IMAGES = 5;
@@ -56,40 +37,24 @@ const ALLOWED_IMAGE_TYPES = new Set([
 
 export default function CreateProductPage() {
   const router = useRouter();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
 
-  // =========================
-  // Categories
-  // =========================
-
-  const [categories, setCategories] = useState<Category[]>(
-    []
-  );
-
-  const [loadingCategories, setLoadingCategories] =
-    useState(true);
-
-  // =========================
-  // Product Fields
-  // =========================
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
 
   const [title, setTitle] = useState("");
-  const [description, setDescription] =
-    useState("");
+  const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("");
   const [stock, setStock] = useState("");
   const [placement, setPlacement] = useState<ProductPlacement>("main");
   const [comboPrice, setComboPrice] = useState("");
 
-  // =========================
-  // Images
-  // =========================
-
   const [images, setImages] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>(
-    []
-  );
+  const [previews, setPreviews] = useState<string[]>([]);
   const previewsRef = useRef<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     previewsRef.current = previews;
@@ -101,252 +66,97 @@ export default function CreateProductPage() {
     };
   }, []);
 
-  // =========================
-  // Submit
-  // =========================
-
-  const [submitting, setSubmitting] =
-    useState(false);
-
-  // ==================================================
-  // Fetch Categories
-  // ==================================================
-
   useEffect(() => {
-    const fetchCategories = async () => {
+    async function fetchCategories() {
       try {
         setLoadingCategories(true);
-
-        const response = await fetch(
-          "/api/categories",
-          {
-            method: "GET",
-            cache: "no-store",
-          }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            result.message ||
-              result.error ||
-              "Failed to load categories"
-          );
+        const res = await fetch("/api/categories", { cache: "no-store" });
+        const json = await res.json();
+        const list: Category[] = Array.isArray(json?.data) ? json.data : [];
+        setCategories(list);
+        if (list.length > 0) {
+          setCategory(list[0].name);
         }
-
-        setCategories(result.data || []);
-      } catch (error) {
-        console.error(
-          "Category Fetch Error:",
-          error
-        );
-
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Failed to load categories"
-        );
+      } catch {
+        toast.error("Failed to load categories");
       } finally {
         setLoadingCategories(false);
       }
-    };
-
-    fetchCategories();
+    }
+    void fetchCategories();
   }, []);
 
-  // ==================================================
-  // Image Change
-  // ==================================================
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
 
-  const handleImageChange = (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = Array.from(
-      event.target.files || []
-    );
-
-    if (files.length === 0) {
-      return;
-    }
-
-    if (
-      images.length + files.length >
-      MAX_IMAGES
-    ) {
+    const remaining = MAX_IMAGES - images.length;
+    if (remaining <= 0) {
       toast.error(
-        `Maximum ${MAX_IMAGES} images are allowed.`
+        isBn
+          ? `সর্বোচ্চ ${MAX_IMAGES}টি ছবি আপলোড করা যাবে।`
+          : `Maximum ${MAX_IMAGES} images allowed.`
       );
-
       event.target.value = "";
       return;
     }
 
-    for (const file of files) {
+    const validFiles: File[] = [];
+    for (const file of files.slice(0, remaining)) {
       if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-        toast.error(
-          `${file.name} must be a JPG, PNG, WebP, or AVIF image.`
-        );
-
-        event.target.value = "";
-        return;
+        toast.error("Only JPG, PNG, WEBP, AVIF images are allowed.");
+        continue;
       }
-
       if (file.size > MAX_FILE_SIZE) {
-        toast.error(
-          `${file.name} is larger than 5MB.`
-        );
-
-        event.target.value = "";
-        return;
+        toast.error("Each image must be smaller than 5MB.");
+        continue;
       }
+      validFiles.push(file);
     }
 
-    const newPreviews = files.map((file) =>
-      URL.createObjectURL(file)
-    );
-
-    setImages((previous) => [
-      ...previous,
-      ...files,
-    ]);
-
-    setPreviews((previous) => [
-      ...previous,
-      ...newPreviews,
-    ]);
-
+    if (validFiles.length > 0) {
+      setImages((prev) => [...prev, ...validFiles]);
+      setPreviews((prev) => [
+        ...prev,
+        ...validFiles.map((f) => URL.createObjectURL(f)),
+      ]);
+    }
     event.target.value = "";
   };
 
-  // ==================================================
-  // Remove Image
-  // ==================================================
-
   const removeImage = (index: number) => {
-    const preview = previews[index];
-
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
-
-    setImages((previous) =>
-      previous.filter(
-        (_, imageIndex) =>
-          imageIndex !== index
-      )
-    );
-
-    setPreviews((previous) =>
-      previous.filter(
-        (_, previewIndex) =>
-          previewIndex !== index
-      )
-    );
+    const target = previews[index];
+    if (target) URL.revokeObjectURL(target);
+    setImages((prev) => prev.filter((_, i) => i !== index));
+    setPreviews((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // ==================================================
-  // Submit
-  // ==================================================
-  
-
-  const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // -------------------------
-    // Validation
-    // -------------------------
-
-    if (!title.trim()) {
+    if (!title.trim() || !description.trim() || !price || !category || !stock) {
       toast.error(
-        "Product title is required."
-      );
-      return;
-    }
-
-    if (!description.trim()) {
-      toast.error(
-        "Product description is required."
-      );
-      return;
-    }
-
-    if (
-      !price ||
-      !Number.isFinite(Number(price)) ||
-      Number(price) <= 0
-    ) {
-      toast.error(
-        "Please enter a valid price greater than 0."
-      );
-      return;
-    }
-
-    if (!category) {
-      toast.error(
-        "Please select a category."
-      );
-      return;
-    }
-
-    if (
-      !stock ||
-      Number.isNaN(Number(stock)) ||
-      Number(stock) < 0
-    ) {
-      toast.error(
-        "Please enter a valid stock."
+        isBn ? "সবগুলো প্রয়োজনীয় ঘর পূরণ করুন।" : "Please fill in all required fields."
       );
       return;
     }
 
     if (images.length === 0) {
       toast.error(
-        "Please select at least one product image."
+        isBn ? "কমপক্ষে ১টি প্রোডাক্ট ছবি দিন।" : "Please upload at least 1 product image."
       );
       return;
     }
 
     try {
       setSubmitting(true);
-
-      // -------------------------
-      // FormData
-      // -------------------------
-
       const formData = new FormData();
-
-      formData.append(
-        "title",
-        title.trim()
-      );
-
-      formData.append(
-        "description",
-        description.trim()
-      );
-
-      formData.append(
-        "price",
-        price
-      );
-
-      formData.append(
-        "category",
-        category
-      );
-
-      formData.append(
-        "stock",
-        stock
-      );
-
-      formData.append(
-        "placement",
-        placement
-      );
+      formData.append("title", title.trim());
+      formData.append("description", description.trim());
+      formData.append("price", price);
+      formData.append("category", category);
+      formData.append("stock", stock);
+      formData.append("placement", placement);
 
       if (
         (placement === "combo" || placement === "both") &&
@@ -355,440 +165,283 @@ export default function CreateProductPage() {
         formData.append("comboPrice", comboPrice.trim());
       }
 
-      images.forEach((image) => {
-        formData.append(
-          "images",
-          image
-        );
+      images.forEach((img) => formData.append("images", img));
+
+      const response = await fetch("/api/products", {
+        method: "POST",
+        body: formData,
       });
-
-      // -------------------------
-      // API
-      // -------------------------
-
-      const response = await fetch(
-        "/api/products",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
       const result = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          result.message ||
-            result.error ||
-            "Failed to create product"
+          result.message || result.error || "Failed to create product"
         );
       }
 
-      // -------------------------
-      // Success
-      // -------------------------
-
       toast.success(
-        "Product created successfully!"
+        isBn ? "প্রোডাক্ট সফলভাবে যোগ হয়েছে!" : "Product created successfully!"
       );
-
-      previews.forEach((preview) => {
-        URL.revokeObjectURL(preview);
-      });
-
-      router.push(
-        "/admin/products"
-      );
-
+      previews.forEach((p) => URL.revokeObjectURL(p));
+      router.push("/admin/products");
       router.refresh();
     } catch (error) {
-      console.error(
-        "Create Product Error:",
-        error
-      );
-
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to create product"
+        error instanceof Error ? error.message : "Failed to create product"
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  // ==================================================
-  // UI
-  // ==================================================
+  const bnPlacements: Record<ProductPlacement, string> = {
+    main: "মেইন স্টোর",
+    combo: "শুধু কম্বো",
+    both: "মেইন + কম্বো",
+  };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
-      {/* Header */}
+    <div className="mx-auto max-w-6xl space-y-5">
+      {/* Dark Navy Top Header Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0F172A] p-5 text-white">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-indigo-600 text-white">
+            <Package className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              {isBn ? "নতুন প্রোডাক্ট যোগ করুন" : "Add New Product"}
+            </h1>
+            <p className="text-xs text-slate-300 sm:text-sm">
+              {isBn
+                ? "প্রোডাক্টের তথ্য, দাম, স্টক এবং ছবি দিয়ে স্টোরে পাবলিশ করুন।"
+                : "Enter product details, pricing, stock, and images to publish."}
+            </p>
+          </div>
+        </div>
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          Add Product
-        </h1>
-
-        <p className="mt-1 text-sm text-muted-foreground">
-          Create a new product for your store.
-        </p>
+        <Link
+          href="/admin/products"
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700 sm:text-sm"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {isBn ? "সব প্রোডাক্ট" : "All Products"}
+        </Link>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-6"
-      >
-        {/* =========================================
-            Basic Information
-        ========================================== */}
+      {/* Compact 2-Column Layout */}
+      <form onSubmit={handleSubmit} className="grid gap-5 lg:grid-cols-12">
+        {/* Left: Product Details (7 cols) */}
+        <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 lg:col-span-7">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              {isBn ? "প্রোডাক্টের নাম *" : "Product Title *"}
+            </label>
+            <input
+              type="text"
+              required
+              placeholder={
+                isBn ? "যেমন: প্রিমিয়াম কটন পাঞ্জাবি" : "e.g. Premium Cotton Panjabi"
+              }
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+            />
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              Basic Information
-            </CardTitle>
-          </CardHeader>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              {isBn ? "বিস্তারিত বিবরণ *" : "Description *"}
+            </label>
+            <textarea
+              rows={3}
+              required
+              placeholder={
+                isBn
+                  ? "প্রোডাক্টের ফেব্রিক, সাইজ ও বিশেষত্ব লিখুন..."
+                  : "Enter product details, materials, and highlights..."
+              }
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+            />
+          </div>
 
-          <CardContent className="space-y-5">
-            {/* Title */}
-
-            <div className="space-y-2">
-              <label
-                htmlFor="title"
-                className="text-sm font-medium"
-              >
-                Product Title
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                {isBn ? "মূল্য (৳) *" : "Price (৳) *"}
               </label>
-
-              <Input
-                id="title"
-                placeholder="Enter product title"
-                value={title}
-                onChange={(event) =>
-                  setTitle(
-                    event.target.value
-                  )
-                }
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                placeholder="1200"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
               />
             </div>
 
-            {/* Description */}
-
-            <div className="space-y-2">
-              <label
-                htmlFor="description"
-                className="text-sm font-medium"
-              >
-                Description
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                {isBn ? "স্টক পরিমাণ *" : "Stock *"}
               </label>
-
-              <textarea
-                id="description"
-                rows={6}
-                placeholder="Enter product description"
-                value={description}
-                onChange={(event) =>
-                  setDescription(
-                    event.target.value
-                  )
-                }
-                className="min-h-[140px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              <input
+                type="number"
+                min="0"
+                required
+                placeholder="20"
+                value={stock}
+                onChange={(e) => setStock(e.target.value)}
+                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
               />
             </div>
 
-            {/* Price / Stock / Category */}
-
-            <div className="grid gap-5 md:grid-cols-3">
-              {/* Price */}
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="price"
-                  className="text-sm font-medium"
+            <div className="col-span-2 sm:col-span-1">
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                {isBn ? "ক্যাটাগরি *" : "Category *"}
+              </label>
+              {loadingCategories ? (
+                <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">
+                  {isBn ? "লোড হচ্ছে..." : "Loading..."}
+                </div>
+              ) : categories.length === 0 ? (
+                <Link
+                  href="/admin/categories/create"
+                  className="inline-flex w-full items-center justify-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100"
                 >
-                  Price
-                </label>
-
-                <Input
-                  id="price"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={price}
-                  onChange={(event) =>
-                    setPrice(
-                      event.target.value
-                    )
-                  }
-                />
-              </div>
-
-              {/* Stock */}
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="stock"
-                  className="text-sm font-medium"
-                >
-                  Stock
-                </label>
-
-                <Input
-                  id="stock"
-                  type="number"
-                  min="0"
-                  step="1"
-                  placeholder="0"
-                  value={stock}
-                  onChange={(event) =>
-                    setStock(
-                      event.target.value
-                    )
-                  }
-                />
-              </div>
-
-              {/* Category */}
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Category
-                </label>
-
-                <Select
+                  <Plus className="h-3.5 w-3.5" />
+                  {isBn ? "ক্যাটাগরি বানান" : "Add Category"}
+                </Link>
+              ) : (
+                <select
+                  required
                   value={category}
-                  onValueChange={setCategory}
-                  disabled={
-                    loadingCategories ||
-                    categories.length === 0
-                  }
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
                 >
-                  <SelectTrigger className="w-full">
-                    <SelectValue
-                      placeholder={
-                        loadingCategories
-                          ? "Loading categories..."
-                          : categories.length ===
-                              0
-                            ? "No categories found"
-                            : "Select category"
-                      }
-                    />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {categories.map(
-                      (item) => (
-                        <SelectItem
-                          key={item._id}
-                          value={item.name}
-                        >
-                          {item.name}
-                        </SelectItem>
-                      )
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Placement */}
-
-              <div className="space-y-2 md:col-span-3">
-                <label className="text-sm font-medium">
-                  Product Placement
-                </label>
-
-                <Select
-                  value={placement}
-                  onValueChange={(value) =>
-                    setPlacement(value as ProductPlacement)
-                  }
-                >
-                  <SelectTrigger className="w-full sm:max-w-xs">
-                    <SelectValue placeholder="Select placement" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {PRODUCT_PLACEMENTS.map((option) => (
-                      <SelectItem key={option} value={option}>
-                        {PRODUCT_PLACEMENT_LABELS[option]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <p className="text-xs text-muted-foreground">
-                  Choose whether this product appears in the main store, only on
-                  the /combo builder, or both.
-                </p>
-              </div>
-
-              {(placement === "combo" || placement === "both") && (
-                <div className="space-y-2 md:col-span-3">
-                  <label
-                    htmlFor="comboPrice"
-                    className="text-sm font-medium"
-                  >
-                    Combo Price (৳){" "}
-                    <span className="font-normal text-muted-foreground">
-                      (Optional)
-                    </span>
-                  </label>
-
-                  <Input
-                    id="comboPrice"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="Leave blank to use regular/flash price"
-                    value={comboPrice}
-                    onChange={(event) => setComboPrice(event.target.value)}
-                    className="sm:max-w-xs"
-                  />
-
-                  <p className="text-xs text-muted-foreground">
-                    Applied automatically when this item is ordered inside a
-                    valid 3+ item combo bundle (must be lower than active price
-                    to apply).
-                  </p>
-                </div>
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat.name}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
               )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* =========================================
-            Product Images
-        ========================================== */}
-
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              Product Images
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <div className="space-y-5">
-              {/* Upload */}
-
-              {images.length <
-                MAX_IMAGES && (
-                <label
-                  htmlFor="images"
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition hover:bg-muted/50"
-                >
-                  <ImagePlus className="mb-3 h-8 w-8 text-muted-foreground" />
-
-                  <p className="font-medium">
-                    Click to upload images
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    PNG, JPG, JPEG, WEBP
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Maximum 5MB per image
-                  </p>
-
-                  <p className="mt-2 text-xs font-medium">
-                    {images.length}/
-                    {MAX_IMAGES} images
-                  </p>
-
-                  <input
-                    id="images"
-                    type="file"
-                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                    multiple
-                    className="hidden"
-                    onChange={
-                      handleImageChange
-                    }
-                  />
-                </label>
-              )}
-
-              {/* Preview */}
-
-              {previews.length > 0 && (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-                  {previews.map(
-                    (preview, index) => (
-                      <div
-                        key={preview}
-                        className="group relative aspect-square overflow-hidden rounded-xl border bg-muted"
-                      >
-                        <img
-                          src={preview}
-                          alt={`Product preview ${
-                            index + 1
-                          }`}
-                          className="h-full w-full object-cover"
-                        />
-
-                        <button
-                          type="button"
-                          aria-label={`Remove image ${index + 1}`}
-                          disabled={submitting}
-                          onClick={() =>
-                            removeImage(
-                              index
-                            )
-                          }
-                          className="absolute right-2 top-2 rounded-full bg-red-600 p-2 text-white opacity-100 shadow transition sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-
-                        {index === 0 && (
-                          <span className="absolute bottom-2 left-2 rounded-md bg-black px-2 py-1 text-[10px] font-medium text-white">
-                            Main Image
-                          </span>
-                        )}
-                      </div>
-                    )
-                  )}
-                </div>
-              )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                {isBn ? "প্রোডাক্ট প্লেসমেন্ট" : "Product Placement"}
+              </label>
+              <select
+                value={placement}
+                onChange={(e) =>
+                  setPlacement(e.target.value as ProductPlacement)
+                }
+                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+              >
+                {PRODUCT_PLACEMENTS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {isBn ? bnPlacements[opt] : PRODUCT_PLACEMENT_LABELS[opt]}
+                  </option>
+                ))}
+              </select>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Actions */}
-
-        <div className="flex justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={submitting}
-            onClick={() =>
-              router.push(
-                "/admin/products"
-              )
-            }
-          >
-            Cancel
-          </Button>
-
-          <Button
-            type="submit"
-            disabled={
-              submitting ||
-              loadingCategories
-            }
-          >
-            {submitting && (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            {(placement === "combo" || placement === "both") && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  {isBn ? "কম্বো মূল্য (৳, ঐচ্ছিক)" : "Combo Price (৳, optional)"}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="950"
+                  value={comboPrice}
+                  onChange={(e) => setComboPrice(e.target.value)}
+                  className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+                />
+              </div>
             )}
+          </div>
+        </div>
 
+        {/* Right: Product Images & Publish (5 cols) */}
+        <div className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 lg:col-span-5">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-bold text-slate-950">
+                {isBn ? "প্রোডাক্টের ছবি *" : "Product Images *"}
+              </p>
+              <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                {images.length} / {MAX_IMAGES}
+              </span>
+            </div>
+
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-indigo-200 bg-indigo-50/30 px-4 py-6 text-center transition hover:border-indigo-400 hover:bg-indigo-50/60">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-indigo-100 text-indigo-600">
+                <ImagePlus className="h-5 w-5" />
+              </div>
+              <p className="mt-2 text-sm font-bold text-slate-800">
+                {isBn ? "ছবি আপলোড করতে ক্লিক করুন" : "Click to upload images"}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                JPG, PNG, WEBP • Max 5MB ({MAX_IMAGES} max)
+              </p>
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                onChange={handleImageChange}
+                className="hidden"
+              />
+            </label>
+
+            {previews.length > 0 && (
+              <div className="grid grid-cols-3 gap-2.5">
+                {previews.map((src, idx) => (
+                  <div
+                    key={src}
+                    className="group relative aspect-square overflow-hidden rounded-md border border-slate-200 bg-slate-50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`Preview ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(idx)}
+                      aria-label="Remove image"
+                      className="absolute right-1 top-1 rounded bg-rose-600 p-1 text-white opacity-90 hover:bg-rose-700"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting
-              ? "Creating Product..."
-              : "Create Product"}
-          </Button>
+              ? isBn
+                ? "সেভ হচ্ছে..."
+                : "Publishing..."
+              : isBn
+                ? "প্রোডাক্ট সেভ করুন"
+                : "Publish Product"}
+          </button>
         </div>
       </form>
     </div>

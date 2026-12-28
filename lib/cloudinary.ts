@@ -1,11 +1,18 @@
 import { v2 as cloudinary } from "cloudinary";
 import { env } from "@/lib/env";
+import { deleteFromR2, isR2Enabled, uploadToR2 } from "@/lib/storage";
 
-cloudinary.config({
-  cloud_name: env.CLOUDINARY_CLOUD_NAME,
-  api_key: env.CLOUDINARY_API_KEY,
-  api_secret: env.CLOUDINARY_API_SECRET,
-});
+if (
+  env.CLOUDINARY_CLOUD_NAME &&
+  env.CLOUDINARY_API_KEY &&
+  env.CLOUDINARY_API_SECRET
+) {
+  cloudinary.config({
+    cloud_name: env.CLOUDINARY_CLOUD_NAME,
+    api_key: env.CLOUDINARY_API_KEY,
+    api_secret: env.CLOUDINARY_API_SECRET,
+  });
+}
 
 const MAX_CLOUDINARY_UPLOAD_BYTES = 10 * 1024 * 1024; // 10MB defensive ceiling
 
@@ -16,6 +23,10 @@ export async function uploadToCloudinary(
   secure_url: string;
   public_id: string;
 }> {
+  if (isR2Enabled()) {
+    return uploadToR2(file, folder);
+  }
+
   try {
     if (file.size <= 0) {
       throw new Error("Uploaded file is empty");
@@ -118,6 +129,9 @@ export async function uploadToCloudinary(
 export async function deleteFromCloudinary(
   publicId: string
 ) {
+  if (publicId.startsWith("r2:") || isR2Enabled()) {
+    return deleteFromR2(publicId);
+  }
   return cloudinary.uploader.destroy(publicId);
 }
 

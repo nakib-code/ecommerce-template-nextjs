@@ -2,6 +2,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   CalendarDays,
@@ -10,6 +11,7 @@ import {
   Copy,
   MapPin,
   Package,
+  Plus,
   User,
   X,
   Eye,
@@ -33,6 +35,7 @@ import {
   usePaginatedOrders,
   useUpdateOrderStatus,
 } from "@/hooks/useOrders";
+import { useLanguage } from "@/providers/LanguageProvider";
 
 const statuses = [
   "Pending",
@@ -245,6 +248,8 @@ function DetailRow({
 }
 
 export default function AdminOrdersPage() {
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -423,46 +428,60 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
+    <div className="min-w-0 space-y-5">
+      {/* Dark Navy Header Banner (Matches Dashboard & Inventory) */}
+      <div className="flex flex-col gap-4 rounded-lg border border-slate-800 bg-[#0F172A] p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-emerald-600 text-white">
+            <ShoppingBag className="h-5 w-5" />
+          </div>
 
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">
-                Orders
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Manage and track customer orders.
-              </p>
-            </div>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              {isBn ? "অর্ডারসমূহ" : "Orders"}
+            </h1>
+            <p className="text-xs text-slate-300 sm:text-sm">
+              {isBn
+                ? "কাস্টমারের সব অর্ডার ট্র্যাক ও ম্যানেজ করুন।"
+                : "Manage and track customer orders."}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl border bg-background px-4 py-3">
-          <Package className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">
-            Total orders
-          </span>
-          <span className="font-bold tabular-nums">
-            {totalOrdersCount}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs sm:text-sm">
+            <Package className="h-4 w-4 text-emerald-400" />
+            <span className="text-slate-300">
+              {isBn ? "মোট অর্ডার" : "Total orders"}
+            </span>
+            <span className="font-bold tabular-nums text-white">
+              {totalOrdersCount}
+            </span>
+          </div>
+
+          <Link
+            href="/admin/orders/new"
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-indigo-500 sm:text-sm"
+          >
+            <Plus className="h-4 w-4" />
+            {isBn ? "ফোন অর্ডার" : "New Order"}
+          </Link>
         </div>
       </div>
 
       {/* Search and filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-background p-4 sm:flex-row">
+      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row">
         <div className="relative min-w-0 flex-1">
-          <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search order ID, customer, email or phone..."
-            className="h-11 w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+            placeholder={
+              isBn
+                ? "অর্ডার আইডি, কাস্টমার, ইমেইল বা ফোন দিয়ে খুঁজুন..."
+                : "Search order ID, customer, email or phone..."
+            }
+            className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15"
           />
         </div>
 
@@ -473,9 +492,9 @@ export default function AdminOrdersPage() {
             setPage(1);
           }}
           aria-label="Filter orders by status"
-          className="h-11 rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
+          className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500"
         >
-          <option value="All">All statuses</option>
+          <option value="All">{isBn ? "সব স্ট্যাটাস" : "All statuses"}</option>
           {statuses.map((status) => (
             <option key={status} value={status}>
               {status}
@@ -485,40 +504,50 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders table */}
-      <div className="overflow-hidden rounded-2xl border bg-background shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
           <div>
-            <h2 className="font-semibold">All Orders</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Select any row to view complete order details.
+            <h2 className="text-base font-bold text-slate-950">
+              {isBn ? "সকল অর্ডার" : "All Orders"}
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {isBn
+                ? "যেকোনো অর্ডারে ক্লিক করে বিস্তারিত দেখুন।"
+                : "Select any row to view complete order details."}
             </p>
           </div>
 
-          <span className="shrink-0 rounded-lg bg-muted px-2.5 py-1.5 text-xs font-medium">
-            {pagination.total} results
+          <span className="shrink-0 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+            {pagination.total} {isBn ? "টি অর্ডার" : "results"}
           </span>
         </div>
 
         {filteredOrders.length === 0 ? (
-          <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
-            <Package className="h-10 w-10 text-muted-foreground/60" />
-            <h3 className="mt-4 font-semibold">No orders found</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try changing your search or status filter.
+          <div className="flex min-h-56 flex-col items-center justify-center px-5 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
+              <Package className="h-6 w-6" />
+            </div>
+            <h3 className="mt-3 text-sm font-bold text-slate-900">
+              {isBn ? "কোনো অর্ডার পাওয়া যায়নি" : "No orders found"}
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              {isBn
+                ? "সার্চ বা স্ট্যাটাস ফিল্টার পরিবর্তন করে দেখুন অথবা নতুন ফোন অর্ডার যোগ করুন।"
+                : "Try changing your search or status filter."}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] text-left text-sm">
-              <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">Order</th>
-                  <th className="px-5 py-4 font-semibold">Customer</th>
-                  <th className="px-5 py-4 font-semibold">Date</th>
-                  <th className="px-5 py-4 font-semibold">Amount</th>
-                  <th className="px-5 py-4 font-semibold">Payment</th>
-                  <th className="px-5 py-4 font-semibold">Status</th>
-                  <th className="px-5 py-4 text-right font-semibold">Details</th>
+                  <th className="px-5 py-3.5 font-semibold">{isBn ? "অর্ডার" : "Order"}</th>
+                  <th className="px-5 py-3.5 font-semibold">{isBn ? "কাস্টমার" : "Customer"}</th>
+                  <th className="px-5 py-3.5 font-semibold">{isBn ? "তারিখ" : "Date"}</th>
+                  <th className="px-5 py-3.5 font-semibold">{isBn ? "মোট টাকা" : "Amount"}</th>
+                  <th className="px-5 py-3.5 font-semibold">{isBn ? "পেমেন্ট" : "Payment"}</th>
+                  <th className="px-5 py-3.5 font-semibold">{isBn ? "স্ট্যাটাস" : "Status"}</th>
+                  <th className="px-5 py-3.5 text-right font-semibold">{isBn ? "বিস্তারিত" : "Details"}</th>
                 </tr>
               </thead>
 

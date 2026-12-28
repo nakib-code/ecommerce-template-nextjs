@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 
 import User from "../models/User";
@@ -42,6 +43,8 @@ async function seedAdmin() {
   const mongoUri = process.env.MONGODB_URI?.trim();
   const rawEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const adminName = process.env.SEED_ADMIN_NAME?.trim() || "Store Admin";
+  const rawPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+  const hashedPassword = rawPassword ? await bcrypt.hash(rawPassword, 10) : undefined;
 
   if (!mongoUri) {
     console.error("Error: MONGODB_URI is not defined in environment or .env.local");
@@ -65,8 +68,11 @@ async function seedAdmin() {
       const previousStatus = existing.status;
 
       existing.role = "admin";
-      existing.provider = "google";
+      existing.provider = hashedPassword ? "credentials" : "google";
       existing.status = "active";
+      if (hashedPassword) {
+        existing.password = hashedPassword;
+      }
       if (!existing.name?.trim()) {
         existing.name = adminName;
       }
@@ -74,19 +80,20 @@ async function seedAdmin() {
       await existing.save();
 
       console.log(
-        `Updated existing user "${existing.email}" (id: ${existing._id.toString()}) -> role: admin (was: ${previousRole}), status: active (was: ${previousStatus}), provider: google.`
+        `Updated existing user "${existing.email}" (id: ${existing._id.toString()}) -> role: admin (was: ${previousRole}), status: active (was: ${previousStatus}), password: ${hashedPassword ? "set" : "unchanged"}.`
       );
     } else {
       const created = await User.create({
         name: adminName,
         email: rawEmail,
+        ...(hashedPassword ? { password: hashedPassword } : {}),
         role: "admin",
-        provider: "google",
+        provider: hashedPassword ? "credentials" : "google",
         status: "active",
       });
 
       console.log(
-        `Created admin user "${created.email}" (id: ${created._id.toString()}, name: "${created.name}", role: admin, provider: google, status: active).`
+        `Created admin user "${created.email}" (id: ${created._id.toString()}, name: "${created.name}", role: admin, password: ${hashedPassword ? "set" : "google-only"}, status: active).`
       );
     }
   } finally {

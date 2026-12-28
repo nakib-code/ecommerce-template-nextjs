@@ -28,11 +28,22 @@ export type MonthlySale = {
   revenue: number;
 };
 
+export type OrderStatusCounts = {
+  Pending: number;
+  Processing: number;
+  Delivered: number;
+  Cancelled: number;
+};
+
 export type DashboardData = {
   totalUsers: number;
   totalProducts: number;
   totalOrders: number;
   totalRevenue: number;
+  todayOrders?: number;
+  todayRevenue?: number;
+  abandonedCount?: number;
+  orderStatusCounts?: OrderStatusCounts;
 
   recentOrders: RecentOrder[];
   lowStockProducts: LowStockProduct[];

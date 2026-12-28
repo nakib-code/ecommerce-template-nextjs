@@ -11,6 +11,8 @@ import {
   RefreshCw,
   ShieldCheck,
   User,
+  UserCog,
+  Users,
   UserX,
   Trash2,
 } from "lucide-react";
@@ -21,6 +23,7 @@ import {
   getRoleLabel,
   type AssignableUserRole,
 } from "@/lib/roles";
+import { useLanguage } from "@/providers/LanguageProvider";
 
 import {
   usePaginatedUsers,
@@ -30,6 +33,8 @@ import {
 
 export default function AdminUsersPage() {
   const { data: session } = useSession();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const currentUserId = session?.user?.id ?? "";
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -190,173 +195,97 @@ export default function AdminUsersPage() {
 
 
   return (
+    <div className="space-y-5">
+      {/* Dark Navy Top Header Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0F172A] p-5 text-white">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-cyan-600 text-white">
+            <Users className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              {isBn ? "ইউজার ম্যানেজমেন্ট" : "Users Management"}
+            </h1>
+            <p className="text-xs text-slate-300 sm:text-sm">
+              {isBn
+                ? "কাস্টমার, ম্যানেজার ও অ্যাডমিন অ্যাকাউন্ট নিয়ন্ত্রণ করুন।"
+                : "Manage customers, managers, and admin accounts."}
+            </p>
+          </div>
+        </div>
 
-    <div className="space-y-6">
-
-
-
-      {/* Header */}
-
-      <div>
-
-        <h1 className="
-          text-2xl
-          font-bold
-        ">
-          Users Management
-        </h1>
-
-
-        <p className="
-          text-sm
-          text-muted-foreground
-        ">
-          Manage customers and admins
-        </p>
-
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50 sm:text-sm"
+        >
+          <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+          {isBn ? "রিফ্রেশ" : "Refresh"}
+        </button>
       </div>
 
-
-
-
-
-
-
-      {/* Stats */}
-
-      <div className="
-        grid
-        gap-4
-        sm:grid-cols-2
-        lg:grid-cols-4
-      ">
-
-
-
-        <div className="
-          rounded-xl
-          border
-          bg-white
-          p-5
-        ">
-
-          <p className="text-sm text-slate-500">
-            Total Users
-          </p>
-
-
-          <p className="
-            mt-1
-            text-2xl
-            font-bold
-          ">
-            {stats.totalUsers}
-          </p>
-
+      {/* 4 Color-Coded KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="flex items-start justify-between gap-2 rounded-lg border border-cyan-200/80 bg-cyan-50/40 p-4 sm:p-5">
+          <div>
+            <p className="text-xs font-semibold text-slate-600">
+              {isBn ? "মোট ইউজার" : "Total Users"}
+            </p>
+            <p className="mt-1.5 text-2xl font-extrabold text-slate-950">
+              {stats.totalUsers}
+            </p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-cyan-600 text-white">
+            <Users className="h-5 w-5" />
+          </div>
         </div>
 
-
-
-
-
-
-        <div className="
-          rounded-xl
-          border
-          bg-white
-          p-5
-        ">
-
-          <p className="text-sm text-slate-500">
-            Users
-          </p>
-
-
-          <p className="
-            mt-1
-            text-2xl
-            font-bold
-          ">
-            {stats.customers}
-          </p>
-
+        <div className="flex items-start justify-between gap-2 rounded-lg border border-blue-200/80 bg-blue-50/40 p-4 sm:p-5">
+          <div>
+            <p className="text-xs font-semibold text-slate-600">
+              {isBn ? "কাস্টমার" : "Customers"}
+            </p>
+            <p className="mt-1.5 text-2xl font-extrabold text-slate-950">
+              {stats.customers}
+            </p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-600 text-white">
+            <User className="h-5 w-5" />
+          </div>
         </div>
 
-
-
-
-
-
-        <div className="
-          rounded-xl
-          border
-          bg-white
-          p-5
-        ">
-
-          <p className="text-sm text-slate-500">
-            Managers
-          </p>
-
-
-          <p className="
-            mt-1
-            text-2xl
-            font-bold
-          ">
-            {stats.managers}
-          </p>
-
+        <div className="flex items-start justify-between gap-2 rounded-lg border border-amber-200/80 bg-amber-50/40 p-4 sm:p-5">
+          <div>
+            <p className="text-xs font-semibold text-slate-600">
+              {isBn ? "ম্যানেজার" : "Managers"}
+            </p>
+            <p className="mt-1.5 text-2xl font-extrabold text-slate-950">
+              {stats.managers}
+            </p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-amber-500 text-white">
+            <UserCog className="h-5 w-5" />
+          </div>
         </div>
 
-
-
-
-
-
-        <div className="
-          rounded-xl
-          border
-          bg-white
-          p-5
-        ">
-
-          <p className="text-sm text-slate-500">
-            Admins
-          </p>
-
-
-          <p className="
-            mt-1
-            text-2xl
-            font-bold
-          ">
-            {stats.admins}
-          </p>
-
+        <div className="flex items-start justify-between gap-2 rounded-lg border border-indigo-200/80 bg-indigo-50/40 p-4 sm:p-5">
+          <div>
+            <p className="text-xs font-semibold text-slate-600">
+              {isBn ? "অ্যাডমিন" : "Admins"}
+            </p>
+            <p className="mt-1.5 text-2xl font-extrabold text-slate-950">
+              {stats.admins}
+            </p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-indigo-600 text-white">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
         </div>
-
-
-
       </div>
-
-
-
-
-
-
-
-
 
       {/* Table */}
-
-
-      <div className="
-        overflow-hidden
-        rounded-xl
-        border
-        bg-white
-      ">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
 
 
         <div className="overflow-x-auto">

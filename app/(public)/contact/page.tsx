@@ -6,30 +6,49 @@ import {
   CheckCircle2,
   Mail,
   MapPin,
+  MessageCircle,
   Phone,
   Send,
 } from "lucide-react";
+
+const SUPPORT_EMAIL =
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@yourstore.com";
+const SUPPORT_PHONE =
+  process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+880 1XXX-XXXXXX";
+const WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
 
 const contactInfo = [
   {
     icon: Mail,
     title: "Email",
-    value: "support@nakivo.com",
+    value: SUPPORT_EMAIL,
     description: "We'll reply as soon as possible.",
-    href: "mailto:support@nakivo.com",
+    href: `mailto:${SUPPORT_EMAIL}`,
   },
   {
     icon: Phone,
     title: "Phone",
-    value: "+880 1856-682104",
+    value: SUPPORT_PHONE,
     description: "Available during business hours.",
-    href: "tel:+8801856682104",
+    href: `tel:${SUPPORT_PHONE.replace(/\s+/g, "")}`,
   },
+  ...(WHATSAPP_NUMBER
+    ? [
+        {
+          icon: MessageCircle,
+          title: "WhatsApp",
+          value: "Chat on WhatsApp",
+          description: "Fastest response for order & product queries.",
+          href: `https://wa.me/${WHATSAPP_NUMBER.replace(/[^\d]/g, "")}`,
+        },
+      ]
+    : []),
   {
     icon: MapPin,
     title: "Location",
     value: "Dhaka, Bangladesh",
-    description: "Serving customers online.",
+    description: "Serving customers nationwide.",
     href: undefined,
   },
 ];

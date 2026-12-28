@@ -1,103 +1,72 @@
+"use client";
 
-import {
-  ShieldCheck,
-  Truck,
-  RotateCcw,
-  Headphones,
-  ArrowUpRight,
-} from "lucide-react";
+import Link from "next/link";
+import { MessageCircle, PhoneCall } from "lucide-react";
 
-const features = [
-  {
-    icon: Truck,
-    title: "Fast Delivery",
-    description:
-      "Get your favorite products delivered quickly and safely to your doorstep.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Secure Payment",
-    description:
-      "Shop with confidence using secure and trusted payment methods.",
-  },
-  {
-    icon: RotateCcw,
-    title: "Easy Returns",
-    description:
-      "Enjoy a simple and hassle-free return experience when you need it.",
-  },
-  {
-    icon: Headphones,
-    title: "Dedicated Support",
-    description:
-      "Our support team is ready to help whenever you need assistance.",
-  },
-];
+import { useLanguage } from "@/providers/LanguageProvider";
+
+const SUPPORT_PHONE =
+  process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+880 1XXX-XXXXXX";
+const WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || SUPPORT_PHONE;
 
 export default function WhyChooseUs() {
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
+  const cleanWa = WHATSAPP_NUMBER.replace(/[^\d]/g, "");
+
   return (
-    <section className="w-full bg-slate-50/70">
-      <div className="mx-auto w-full max-w-[1600px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16 xl:px-10">
-        {/* Section heading */}
-        <div className="mx-auto mb-7 max-w-2xl text-center sm:mb-10">
-          <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 shadow-sm sm:text-xs">
-            The NAKIVO Difference
-          </span>
+    <section
+      aria-label="Direct order assistance"
+      className="w-full border-t border-slate-200/70 bg-white"
+    >
+      <div className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 xl:px-10">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-slate-200/80 bg-[#FAF9F6] p-6 sm:p-8 lg:flex-row lg:items-center">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A7B4F]">
+              {isBn ? "সরাসরি অর্ডার সাপোর্ট" : "Direct Order Help"}
+            </p>
+            <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#09090B] sm:text-2xl">
+              {isBn
+                ? "অর্ডার করতে সাহায্য লাগবে? সরাসরি কল বা WhatsApp করুন"
+                : "Need help ordering? Call or message us on WhatsApp"}
+            </h2>
+            <p className="mt-1.5 text-xs leading-5 text-slate-600 sm:text-sm">
+              {isBn
+                ? "যেকোনো প্রোডাক্টের সাইজ, দাম বা ডেলিভারি সম্পর্কে জানতে আমাদের টিম সবসময় প্রস্তুত।"
+                : "Our support team is ready to help with sizing, delivery times, or instant phone orders."}
+            </p>
+          </div>
 
-          <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl md:text-4xl lg:text-5xl">
-            Shopping Made{" "}
-            <span className="text-slate-400">Simple.</span>
-          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`tel:${SUPPORT_PHONE.replace(/\s+/g, "")}`}
+              className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-[#09090B] transition hover:border-black hover:bg-black hover:text-white"
+            >
+              <PhoneCall className="h-4 w-4" />
+              {isBn ? "কল করুন" : "Call Now"}
+            </a>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-slate-500 sm:text-base sm:leading-7">
-            Great products, reliable service, and a shopping
-            experience designed around you.
-          </p>
-        </div>
-
-        {/* Feature cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {features.map((feature, index) => {
-            const Icon = feature.icon;
-
-            return (
-              <article
-                key={feature.title}
-                className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-200/50 sm:p-7 lg:p-6 xl:p-7"
+            {cleanWa ? (
+              <a
+                href={`https://wa.me/${cleanWa}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
               >
-                {/* Decorative number */}
-                <span className="absolute right-5 top-5 text-xs font-bold tabular-nums text-slate-300 transition-colors duration-300 group-hover:text-slate-500">
-                  0{index + 1}
-                </span>
-
-                {/* Icon */}
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-900 transition-all duration-300 group-hover:bg-slate-950 group-hover:text-white group-hover:shadow-lg sm:h-16 sm:w-16">
-                  <Icon size={26} strokeWidth={1.7} />
-                </div>
-
-                {/* Text */}
-                <h3 className="mt-6 text-base font-bold tracking-tight text-slate-950 sm:text-lg">
-                  {feature.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  {feature.description}
-                </p>
-
-                {/* Bottom accent */}
-                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-                  <span className="text-xs font-semibold text-slate-400 transition-colors duration-300 group-hover:text-slate-700">
-                    Shop with confidence
-                  </span>
-
-                  <ArrowUpRight
-                    size={17}
-                    className="text-slate-300 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-900"
-                  />
-                </div>
-              </article>
-            );
-          })}
+                <MessageCircle className="h-4 w-4" />
+                {isBn ? "WhatsApp-এ অর্ডার করুন" : "Order on WhatsApp"}
+              </a>
+            ) : (
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {isBn ? "যোগাযোগ করুন" : "Contact Us"}
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </section>

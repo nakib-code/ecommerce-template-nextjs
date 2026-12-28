@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Search, ShoppingBag } from "lucide-react";
 
 import { useCartHydrated, useCartStore } from "@/store/useCartStore";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SmartSearchModal from "./SmartSearchModal";
 
 import Logo from "./Logo";
 import UserProfileDropdown from "./UserProfileDropdown";
@@ -129,14 +131,11 @@ export default function DesktopNav({
 
       {/* Right Side */}
       <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 xl:gap-4">
-        {/* Search */}
-        <Link
-          href="/products"
-          aria-label="Search products"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-100"
-        >
-          <Search size={20} />
-        </Link>
+        {/* Language Switcher (EN | বাংলা) */}
+        <LanguageSwitcher />
+
+        {/* Search Modal */}
+        <SmartSearchModal />
 
         {/* Cart */}
         <Link

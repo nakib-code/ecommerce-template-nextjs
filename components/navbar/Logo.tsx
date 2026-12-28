@@ -16,33 +16,24 @@ export default function Logo({
   return (
     <Link
       href="/"
-      className="flex items-center gap-2 select-none"
+      aria-label={displayName}
+      className="inline-flex items-center select-none"
     >
       {logoUrl ? (
-        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+        <div className="relative h-9 w-24 shrink-0 overflow-hidden sm:h-10 sm:w-28">
           <Image
             src={logoUrl}
             alt={displayName}
             fill
-            sizes="40px"
-            className="object-contain"
+            sizes="112px"
+            className="object-contain object-left"
           />
         </div>
       ) : (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black text-lg font-bold text-white">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#0F172A] text-base font-extrabold text-white transition hover:bg-indigo-600 sm:h-10 sm:w-10 sm:text-lg">
           {initial}
         </div>
       )}
-
-      <div className="leading-none">
-        <span className="block text-xl font-black tracking-tight">
-          {displayName}
-        </span>
-
-        <p className="text-[11px] text-muted-foreground">
-          Premium Store
-        </p>
-      </div>
     </Link>
   );
 }

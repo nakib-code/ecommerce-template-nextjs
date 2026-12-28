@@ -1,9 +1,13 @@
 import { NextAuthOptions } from "next-auth";
 import { getServerSession } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
+import bcrypt from "bcryptjs";
 
+import connectDB from "@/lib/db";
 import { env } from "@/lib/env";
 import { isAdminRole, isStaffRole } from "@/lib/roles";
+import User from "@/models/User";
 import {
   findOrCreateGoogleUser,
   getUserByEmail,
@@ -18,7 +22,51 @@ interface GoogleProfile {
 export const authOptions: NextAuthOptions = {
   providers: [
     // =========================
-    // Google Authentication (Sole Sign-In Provider)
+    // Email & Password Login (Works out-of-the-box without OAuth setup)
+    // =========================
+    CredentialsProvider({
+      name: "Email & Password",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        const email = credentials?.email?.trim().toLowerCase();
+        const password = credentials?.password;
+
+        if (!email || !password) {
+          throw new Error("CredentialsSignin");
+        }
+
+        await connectDB();
+        const dbUser = await User.findOne({ email }).select("+password");
+
+        if (!dbUser || !dbUser.password) {
+          throw new Error("CredentialsSignin");
+        }
+
+        if (dbUser.status !== "active") {
+          throw new Error("blocked");
+        }
+
+        const isValid = await bcrypt.compare(password, dbUser.password);
+        if (!isValid) {
+          throw new Error("CredentialsSignin");
+        }
+
+        return {
+          id: dbUser._id.toString(),
+          name: dbUser.name,
+          email: dbUser.email,
+          image: dbUser.image || undefined,
+          role: dbUser.role,
+          status: dbUser.status,
+        };
+      },
+    }),
+
+    // =========================
+    // Google Authentication
     // =========================
     GoogleProvider({
       clientId: env.GOOGLE_CLIENT_ID,
@@ -31,6 +79,10 @@ export const authOptions: NextAuthOptions = {
     // Sign In
     // =========================
     async signIn({ user, account, profile }) {
+      if (account?.provider === "credentials") {
+        return user.status === "active";
+      }
+
       if (account?.provider !== "google") {
         return false;
       }

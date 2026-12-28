@@ -8,6 +8,11 @@ import {
   Truck,
 } from "lucide-react";
 
+import connectDB from "@/lib/db";
+import Category from "@/models/Category";
+import Product from "@/models/Product";
+import { getWebsiteSettings } from "@/service/settings/website-settings.service";
+
 export const metadata: Metadata = {
   title: "About Us",
   description:
@@ -41,17 +46,32 @@ const features = [
   },
 ];
 
-const stats = [
-  { value: "100+", label: "Products" },
-  { value: "4+", label: "Categories" },
-  { value: "24/7", label: "Online Shopping" },
-  { value: "100%", label: "Customer Focus" },
-];
-
 const containerClass =
   "mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { siteName } = await getWebsiteSettings().catch(() => ({
+    siteName: "Our Store",
+  }));
+
+  let productCount = 0;
+  let categoryCount = 0;
+  try {
+    await connectDB();
+    [productCount, categoryCount] = await Promise.all([
+      Product.countDocuments(),
+      Category.countDocuments(),
+    ]);
+  } catch {
+    // Graceful fallback when DB is unavailable
+  }
+
+  const stats = [
+    { value: productCount > 0 ? `${productCount}+` : "100+", label: "Products" },
+    { value: categoryCount > 0 ? `${categoryCount}+` : "4+", label: "Categories" },
+    { value: "24/7", label: "Online Shopping" },
+    { value: "100%", label: "Customer Focus" },
+  ];
   return (
     <div className="overflow-hidden bg-white text-slate-950">
       {/* Hero Section */}
@@ -68,7 +88,7 @@ export default function AboutPage() {
                 className="text-slate-700"
               />
               <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-600 sm:text-xs">
-                About NAKIVO
+                About {siteName}
               </span>
             </div>
 
@@ -78,7 +98,7 @@ export default function AboutPage() {
             </h1>
 
             <p className="mt-5 max-w-xl text-sm leading-7 text-slate-500 sm:mt-6 sm:text-base lg:text-lg">
-              NAKIVO is a modern online store built to
+              {siteName} is a modern online store built to
               bring quality products, simple discovery,
               and a smooth shopping experience together
               in one place.
@@ -111,7 +131,7 @@ export default function AboutPage() {
 
               <div className="flex items-center justify-between gap-4">
                 <span className="text-xs font-bold tracking-[0.2em] text-white sm:text-sm">
-                  NAKIVO
+                  {siteName}
                 </span>
 
                 <Sparkles

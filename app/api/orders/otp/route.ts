@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import connectDB from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   isValidPhoneNumber,
   normalizePhoneNumber,
@@ -64,6 +65,26 @@ async function sendOrderOtpEmail(
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req);
+    const burstLimit = checkRateLimit(
+      `otp:burst:${clientIp}`,
+      MAX_OTP_PER_IP_WINDOW,
+      OTP_RATE_WINDOW_MS
+    );
+
+    if (!burstLimit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Too many OTP requests. Please try again later.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(burstLimit.retryAfterSeconds) },
+        }
+      );
+    }
+
     let body: { phone?: unknown; email?: unknown };
 
     try {

@@ -15,6 +15,7 @@ export interface IStoreSettings {
   freeDeliveryThreshold: number;
   minimumOrderAmount: number;
   estimatedDeliveryTime: string;
+  heroTemplate?: "carousel" | "split" | "bento";
 }
 
 const StoreSettingsSchema = new Schema<IStoreSettings>(
@@ -51,6 +52,11 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
       type: String,
       default: "",
       trim: true,
+    },
+    heroTemplate: {
+      type: String,
+      enum: ["carousel", "split", "bento"],
+      default: "carousel",
     },
     deliveryChargeEnabled: {
       type: Boolean,

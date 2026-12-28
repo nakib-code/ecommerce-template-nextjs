@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireStaff } from "@/lib/auth";
+import { PUBLIC_CATALOG_CACHE_HEADERS } from "@/lib/cache";
 import connectDB from "@/lib/db";
 import { deleteFromCloudinary, uploadToCloudinary } from "@/lib/cloudinary";
 
@@ -33,7 +34,7 @@ export async function GET() {
         success: true,
         data: categories,
       },
-      { status: 200 }
+      { status: 200, headers: PUBLIC_CATALOG_CACHE_HEADERS }
     );
   } catch (error) {
     console.error("GET Categories Error:", error);

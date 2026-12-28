@@ -1,19 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 
 import QueryProvider from "@/providers/QueryProvider";
 import AuthProvider from "@/providers/AuthProvider";
+import LanguageProvider from "@/providers/LanguageProvider";
 import MarketingProvider from "@/providers/MarketingProvider";
 import { getWebsiteSettings } from "@/service/settings/website-settings.service";
 import { getPublicMarketingConfig } from "@/service/marketing/marketing-settings.service";
 
 import { Toaster } from "sonner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-hind-siliguri",
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -73,16 +81,19 @@ export default async function RootLayout({
   const marketingConfig = await getPublicMarketingConfig();
 
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${hindSiliguri.variable} ${geistMono.variable}`}
+    >
+      <body className="bg-[#FAF9F6] font-sans text-[#09090B] antialiased">
         <AuthProvider>
           <QueryProvider>
-            <MarketingProvider initialConfig={marketingConfig}>
-              {children}
-              <Toaster richColors position="top-right" />
-            </MarketingProvider>
+            <LanguageProvider>
+              <MarketingProvider initialConfig={marketingConfig}>
+                {children}
+                <Toaster richColors position="top-right" />
+              </MarketingProvider>
+            </LanguageProvider>
           </QueryProvider>
         </AuthProvider>
       </body>

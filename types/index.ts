@@ -31,18 +31,41 @@ export interface IProductImage {
   publicId: string;
 }
 
+export interface IProductVariant {
+  sku: string;
+  name: string;
+  color?: string;
+  size?: string;
+  price?: number;
+  costPrice?: number;
+  stock: number;
+  image?: string;
+}
+
 export interface IProduct {
   _id?: string;
 
   title: string;
 
+  titleBn?: string;
+
   description: string;
 
+  descriptionBn?: string;
+
+  sku?: string;
+
   price: number;
+
+  costPrice?: number;
 
   category: string;
 
   stock: number;
+
+  lowStockThreshold?: number;
+
+  variants?: IProductVariant[];
 
   placement?: ProductPlacement;
 
@@ -66,6 +89,10 @@ export interface IProduct {
   flashSaleStart?: Date;
 
   flashSaleEnd?: Date;
+
+  searchTags?: string[];
+
+  searchEmbedding?: number[];
 
   createdAt?: Date;
 

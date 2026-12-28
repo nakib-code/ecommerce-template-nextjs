@@ -29,7 +29,18 @@ const securityHeaders = [
     : []),
 ];
 
+const r2Hostname = (() => {
+  const raw = process.env.R2_PUBLIC_URL?.trim();
+  if (!raw) return null;
+  try {
+    return new URL(raw).hostname;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
+  output: "standalone",
   poweredByHeader: false,
 
   images: {
@@ -48,6 +59,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      ...(r2Hostname
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: r2Hostname,
+            },
+          ]
+        : []),
     ],
   },
 

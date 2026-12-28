@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/providers/LanguageProvider";
+import CategoryDisplayModeToggle from "@/components/admin/CategoryDisplayModeToggle";
 
 interface Category {
   _id: string;
@@ -28,6 +30,8 @@ interface Category {
 }
 
 export default function AdminCategoriesPage() {
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -201,106 +205,99 @@ export default function AdminCategoriesPage() {
   // ========================================
 
   return (
-    <div className="space-y-6">
-      {/* ========================================
-          Header
-      ======================================== */}
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Categories
-          </h1>
-
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage your store product categories.
-          </p>
+    <div className="space-y-5">
+      {/* Dark Navy Top Header Banner */}
+      <div className="flex flex-col gap-4 rounded-lg border border-slate-800 bg-[#0F172A] p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-600 text-white">
+            <FolderTree className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              {isBn ? "ক্যাটাগরি" : "Categories"}
+            </h1>
+            <p className="text-xs text-slate-300 sm:text-sm">
+              {isBn
+                ? "আপনার স্টোরের সব প্রোডাক্ট ক্যাটাগরি ম্যানেজ করুন।"
+                : "Manage your store product categories."}
+            </p>
+          </div>
         </div>
 
-        <Button asChild>
+        <Button asChild className="rounded-md bg-indigo-600 hover:bg-indigo-500">
           <Link href="/admin/categories/create">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Category
+            <Plus className="mr-1.5 h-4 w-4" />
+            {isBn ? "ক্যাটাগরি যোগ করুন" : "Add Category"}
           </Link>
         </Button>
       </div>
 
-      {/* ========================================
-          Search
-      ======================================== */}
+      {/* Global Homepage Display Mode (Uniform With-Image vs Text-Only) */}
+      <CategoryDisplayModeToggle />
 
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-        <Input
-          value={search}
-          onChange={(event) =>
-            setSearch(event.target.value)
-          }
-          placeholder="Search categories..."
-          className="pl-9"
-        />
-      </div>
-
-      {/* ========================================
-          Stats
-      ======================================== */}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border bg-background p-5">
-          <div className="flex items-center gap-3">
-            <FolderTree className="h-5 w-5 text-muted-foreground" />
-
-            <div>
-              <p className="text-sm text-muted-foreground">
-                Total Categories
-              </p>
-
-              <p className="mt-1 text-2xl font-bold">
-                {categories.length}
-              </p>
-            </div>
+      {/* Search + Stats */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="flex items-start justify-between rounded-lg border border-teal-200/80 bg-teal-50/40 p-4">
+          <div>
+            <p className="text-xs font-semibold text-slate-600">
+              {isBn ? "মোট ক্যাটাগরি" : "Total Categories"}
+            </p>
+            <p className="mt-1 text-2xl font-extrabold text-slate-950">
+              {categories.length}
+            </p>
+          </div>
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-teal-600 text-white">
+            <FolderTree className="h-4 w-4" />
           </div>
         </div>
 
-        <div className="rounded-xl border bg-background p-5">
-          <p className="text-sm text-muted-foreground">
-            Search Results
-          </p>
+        <div className="flex items-start justify-between rounded-lg border border-indigo-200/80 bg-indigo-50/40 p-4">
+          <div>
+            <p className="text-xs font-semibold text-slate-600">
+              {isBn ? "সার্চ রেজাল্ট" : "Search Results"}
+            </p>
+            <p className="mt-1 text-2xl font-extrabold text-slate-950">
+              {filteredCategories.length}
+            </p>
+          </div>
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-indigo-600 text-white">
+            <Search className="h-4 w-4" />
+          </div>
+        </div>
 
-          <p className="mt-1 text-2xl font-bold">
-            {filteredCategories.length}
-          </p>
+        <div className="flex items-center rounded-lg border border-slate-200 bg-white p-4">
+          <div className="relative w-full">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={isBn ? "ক্যাটাগরি খুঁজুন..." : "Search categories..."}
+              className="rounded-md bg-slate-50/70 pl-9"
+            />
+          </div>
         </div>
       </div>
 
-      {/* ========================================
-          Category Table
-      ======================================== */}
-
-      <div className="overflow-hidden rounded-xl border bg-background">
+      {/* Category Table */}
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="border-b bg-muted/50">
+            <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-5 py-4 text-left font-semibold">
-                  Category
+                <th className="px-5 py-3.5 text-left font-semibold">
+                  {isBn ? "ক্যাটাগরি" : "Category"}
                 </th>
-
-                <th className="px-5 py-4 text-left font-semibold">
-                  Slug
+                <th className="px-5 py-3.5 text-left font-semibold">
+                  {isBn ? "স্লাগ" : "Slug"}
                 </th>
-
-                <th className="px-5 py-4 text-left font-semibold">
-                  Description
+                <th className="px-5 py-3.5 text-left font-semibold">
+                  {isBn ? "বিবরণ" : "Description"}
                 </th>
-
-                <th className="px-5 py-4 text-left font-semibold">
-                  Created
+                <th className="px-5 py-3.5 text-left font-semibold">
+                  {isBn ? "তারিখ" : "Created"}
                 </th>
-
-                <th className="px-5 py-4 text-right font-semibold">
-                  Actions
+                <th className="px-5 py-3.5 text-right font-semibold">
+                  {isBn ? "অ্যাকশন" : "Actions"}
                 </th>
               </tr>
             </thead>

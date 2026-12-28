@@ -1,444 +1,333 @@
 "use client";
 
-import {
-  ChangeEvent,
-  FormEvent,
-  useState,
-} from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   ImagePlus,
   Loader2,
-  Plus,
+  Sparkles,
+  Tags,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useLanguage } from "@/providers/LanguageProvider";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export default function CreateCategoryPage() {
   const router = useRouter();
-
-  // =========================
-  // Category Fields
-  // =========================
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [description, setDescription] = useState("");
-
-  // =========================
-  // Image
-  // =========================
-
+  const [mode, setMode] = useState<"with-image" | "text-only">("with-image");
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-
-  // =========================
-  // Submit
-  // =========================
-
   const [submitting, setSubmitting] = useState(false);
-
-  // =========================
-  // Generate Slug
-  // =========================
 
   const handleNameChange = (value: string) => {
     setName(value);
-
     const generatedSlug = value
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9\s-]/g, "")
       .replace(/\s+/g, "-")
-      .replace(/-+/g, "-");
-
-    setSlug(generatedSlug);
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+    setSlug(generatedSlug || `cat-${Date.now().toString(36)}`);
   };
 
-  // =========================
-  // Image Change
-  // =========================
-
-  const handleImageChange = (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
-    // Validate image type
+    if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select a valid image.");
-
+      toast.error(isBn ? "সঠিক ইমেজ সিলেক্ট করুন।" : "Please select a valid image.");
       event.target.value = "";
       return;
     }
-
-    // Validate image size
 
     if (file.size > MAX_FILE_SIZE) {
-      toast.error("Image must be smaller than 5MB.");
-
+      toast.error(isBn ? "ইমেজ ৫MB-এর ছোট হতে হবে।" : "Image must be smaller than 5MB.");
       event.target.value = "";
       return;
     }
 
-    // Remove previous preview
-
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
-
-    const previewUrl = URL.createObjectURL(file);
-
+    if (preview) URL.revokeObjectURL(preview);
     setImage(file);
-    setPreview(previewUrl);
-
+    setPreview(URL.createObjectURL(file));
     event.target.value = "";
   };
 
-  // =========================
-  // Remove Image
-  // =========================
-
   const removeImage = () => {
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
-
+    if (preview) URL.revokeObjectURL(preview);
     setImage(null);
     setPreview(null);
   };
 
-  // =========================
-  // Submit
-  // =========================
-
-  const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // -------------------------
-    // Validation
-    // -------------------------
-
     if (!name.trim()) {
-      toast.error("Category name is required.");
+      toast.error(isBn ? "ক্যাটাগরির নাম দিন।" : "Category name is required.");
       return;
     }
 
-    if (!slug.trim()) {
-      toast.error("Category slug is required.");
+    if (mode === "with-image" && !image) {
+      toast.error(isBn ? "একটি ক্যাটাগরি ইমেজ দিন।" : "Please select a category image.");
       return;
     }
 
-    if (!description.trim()) {
-      toast.error("Category description is required.");
-      return;
-    }
+    const finalSlug =
+      slug.trim() || `cat-${Date.now().toString(36)}`;
 
-    if (!image) {
-      toast.error("Please select a category image.");
-      return;
-    }
-
+    setSubmitting(true);
     try {
-      setSubmitting(true);
-
-      // -------------------------
-      // FormData
-      // -------------------------
-
       const formData = new FormData();
-
       formData.append("name", name.trim());
-      formData.append("slug", slug.trim());
-      formData.append(
-        "description",
-        description.trim()
-      );
-      formData.append("image", image);
-
-      // -------------------------
-      // API
-      // -------------------------
+      formData.append("slug", finalSlug);
+      formData.append("description", name.trim());
+      if (mode === "with-image" && image) {
+        formData.append("image", image);
+      }
 
       const response = await fetch("/api/categories", {
         method: "POST",
         body: formData,
       });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.message ||
-            result.error ||
-            "Failed to create category"
-        );
+      const data = await response.json();
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message || "Failed to create category");
       }
-
-      // -------------------------
-      // Success
-      // -------------------------
 
       toast.success(
-        "Category created successfully!"
+        isBn ? "ক্যাটাগরি সফলভাবে তৈরি হয়েছে!" : "Category created successfully!"
       );
-
-      if (preview) {
-        URL.revokeObjectURL(preview);
-      }
-
-      setImage(null);
-      setPreview(null);
-
       router.push("/admin/categories");
       router.refresh();
     } catch (error) {
-      console.error(
-        "Create Category Error:",
-        error
-      );
-
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to create category"
+        error instanceof Error ? error.message : "Failed to create category"
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  // =========================
-  // UI
-  // =========================
-
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="mx-auto max-w-4xl space-y-5">
+      {/* Dark Navy Compact Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0F172A] p-5 text-white">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-600 text-white">
+            <Tags className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-lg font-extrabold sm:text-xl">
+              {isBn ? "নতুন ক্যাটাগরি যোগ করুন" : "Add New Category"}
+            </h1>
+            <p className="text-xs text-slate-300">
+              {isBn
+                ? "শুধু নাম ও ছবি দিন — বাকি সব অটোমেটিক সেট হয়ে যাবে।"
+                : "Just add a name & image — slug is generated automatically."}
+            </p>
+          </div>
+        </div>
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          Add Category
-        </h1>
-
-        <p className="mt-1 text-sm text-muted-foreground">
-          Create a new product category for your store.
-        </p>
+        <Link
+          href="/admin/categories"
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {isBn ? "সব ক্যাটাগরি" : "All Categories"}
+        </Link>
       </div>
 
-      {/* Form */}
-
+      {/* Compact 2-Column Form + Live Preview */}
       <form
         onSubmit={handleSubmit}
-        className="space-y-6"
+        className="grid gap-5 lg:grid-cols-12"
       >
-        {/* =========================
-            Category Information
-        ========================== */}
-
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>
-              Category Information
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent className="space-y-5">
-            {/* Name */}
-
-            <div className="space-y-2">
-              <label
-                htmlFor="name"
-                className="text-sm font-medium"
+        {/* Left: Simple Form (8 cols) */}
+        <div className="space-y-5 rounded-lg border border-slate-200 bg-white p-5 lg:col-span-8">
+          {/* 2-Mode Selector: With Image vs Text Only */}
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+              {isBn ? "ক্যাটাগরির ধরন বেছে নিন" : "Choose Category Style"}
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMode("with-image")}
+                className={`flex items-center justify-center gap-2 rounded-md border-2 px-3 py-2.5 text-xs font-bold transition sm:text-sm ${
+                  mode === "with-image"
+                    ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                }`}
               >
-                Category Name
-              </label>
+                <ImagePlus className="h-4 w-4" />
+                {isBn ? "ছবিসহ ক্যাটাগরি" : "With Image"}
+              </button>
 
-              <Input
-                id="name"
-                placeholder="e.g. Electronics"
-                value={name}
-                onChange={(event) =>
-                  handleNameChange(
-                    event.target.value
-                  )
-                }
-                disabled={submitting}
-              />
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("text-only");
+                  removeImage();
+                }}
+                className={`flex items-center justify-center gap-2 rounded-md border-2 px-3 py-2.5 text-xs font-bold transition sm:text-sm ${
+                  mode === "text-only"
+                    ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                }`}
+              >
+                <Tags className="h-4 w-4" />
+                {isBn ? "ছবি ছাড়া (শুধু নাম)" : "Without Image (Text Only)"}
+              </button>
             </div>
+          </div>
 
-            {/* Slug */}
-
-            <div className="space-y-2">
-              <label
-                htmlFor="slug"
-                className="text-sm font-medium"
-              >
-                Slug
-              </label>
-
-              <Input
-                id="slug"
-                placeholder="electronics"
-                value={slug}
-                onChange={(event) =>
-                  setSlug(event.target.value)
-                }
-                disabled={submitting}
-              />
-
-              <p className="text-xs text-muted-foreground">
-                Slug is generated automatically
-                from category name.
+          <div>
+            <label
+              htmlFor="cat-name"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
+            >
+              {isBn ? "ক্যাটাগরির নাম *" : "Category Name *"}
+            </label>
+            <input
+              id="cat-name"
+              type="text"
+              required
+              placeholder={isBn ? "যেমন: পাঞ্জাবি, টি-শার্ট, জুতা..." : "e.g. Panjabi, T-Shirt, Shoes..."}
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15"
+            />
+            {slug && (
+              <p className="mt-1.5 text-xs text-slate-500">
+                URL:{" "}
+                <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono font-semibold text-indigo-700">
+                  /category/{slug}
+                </span>
               </p>
-            </div>
+            )}
+          </div>
 
-            {/* Description */}
-
-            <div className="space-y-2">
-              <label
-                htmlFor="description"
-                className="text-sm font-medium"
-              >
-                Description
+          {/* Compact Image Upload (Only when mode === "with-image") */}
+          {mode === "with-image" && (
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                {isBn ? "ক্যাটাগরি ছবি / আইকন *" : "Category Image / Icon *"}
               </label>
 
-              <textarea
-                id="description"
-                rows={5}
-                placeholder="Electronic devices, accessories and gadgets"
-                value={description}
-                onChange={(event) =>
-                  setDescription(
-                    event.target.value
-                  )
-                }
-                disabled={submitting}
-                className="min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* =========================
-            Category Image
-        ========================== */}
-
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>
-              Category Image
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <div className="space-y-5">
-              {/* Upload */}
-
-              {!image && (
-                <label
-                  htmlFor="category-image"
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition hover:bg-muted/50"
-                >
-                  <ImagePlus className="mb-3 h-8 w-8 text-muted-foreground" />
-
-                  <p className="font-medium">
-                    Click to upload image
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    PNG, JPG, JPEG, WEBP
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Maximum 5MB
-                  </p>
-
-                  <input
-                    id="category-image"
-                    type="file"
-                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                    className="hidden"
-                    onChange={handleImageChange}
-                    disabled={submitting}
+            {preview ? (
+              <div className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/40 p-3">
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={preview}
+                    alt="Preview"
+                    className="h-14 w-14 rounded-xl bg-white object-contain p-1.5 shadow-xs"
                   />
-                </label>
-              )}
+                  <div>
+                    <p className="text-xs font-bold text-slate-900">
+                      {image?.name}
+                    </p>
+                    <p className="text-[11px] text-emerald-600 font-medium">
+                      {isBn ? "আপলোডের জন্য প্রস্তুত" : "Ready to upload"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={removeImage}
+                  className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {isBn ? "মুছুন" : "Remove"}
+                </button>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/30 px-4 py-7 text-center transition hover:border-indigo-400 hover:bg-indigo-50/60">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+                  <ImagePlus className="h-5 w-5" />
+                </div>
+                <p className="mt-2.5 text-sm font-bold text-slate-800">
+                  {isBn ? "ছবি আপলোড করতে ক্লিক করুন" : "Click to upload image"}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  PNG, JPG, WEBP • Max 5MB
+                </p>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+              </label>
+            )}
+            </div>
+          )}
 
-              {/* Preview */}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {submitting
+              ? isBn
+                ? "তৈরি হচ্ছে..."
+                : "Creating..."
+              : isBn
+                ? "ক্যাটাগরি সেভ করুন"
+                : "Create Category"}
+          </button>
+        </div>
 
-              {preview && (
-                <div className="relative aspect-video max-w-md overflow-hidden rounded-xl border bg-muted">
+        {/* Right: Live Storefront Card Preview (4 cols) */}
+        <div className="flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 p-5 text-center lg:col-span-4">
+          <span className="inline-flex items-center rounded-md border border-slate-200 bg-white px-3 py-1 text-[11px] font-bold text-slate-700">
+            {isBn ? "হোমপেজ প্রিভিউ" : "Live Card Preview"}
+          </span>
+
+          {mode === "with-image" ? (
+            <div className="mt-5 flex w-32 flex-col items-center gap-2 rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg bg-slate-100 p-2">
+                {preview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={preview}
                     alt="Category preview"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
-
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={removeImage}
-                    className="absolute right-3 top-3 rounded-full bg-red-600 p-2 text-white shadow transition hover:bg-red-700 disabled:cursor-not-allowed"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
+                ) : (
+                  <span className="text-sm font-bold text-slate-400">
+                    {(name.trim() || "CA").slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <span className="line-clamp-1 w-full text-xs font-bold text-slate-800">
+                {name.trim() || (isBn ? "ক্যাটাগরির নাম" : "Category Name")}
+              </span>
             </div>
-          </CardContent>
-        </Card>
+          ) : (
+            <div className="mt-5 inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-xs">
+              <Tags className="h-4 w-4 text-indigo-600" />
+              <span>{name.trim() || (isBn ? "ক্যাটাগরির নাম" : "Category Name")}</span>
+            </div>
+          )}
 
-        {/* =========================
-            Actions
-        ========================== */}
-
-        <div className="flex max-w-2xl justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={submitting}
-            onClick={() =>
-              router.push("/admin/categories")
-            }
-          >
-            Cancel
-          </Button>
-
-          <Button
-            type="submit"
-            disabled={submitting}
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating Category...
-              </>
-            ) : (
-              <>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Category
-              </>
-            )}
-          </Button>
+          <p className="mt-4 text-xs text-slate-500">
+            {isBn
+              ? "হোমপেজে কাস্টমারদের সামনে ঠিক এভাবেই দেখাবে।"
+              : "This is how it will appear on your storefront."}
+          </p>
         </div>
       </form>
     </div>

@@ -16,6 +16,7 @@ import { formatBDT } from "@/lib/currency";
 import { getActiveFlashSalePricing } from "@/lib/flash-sale";
 import { trackAddToCart } from "@/lib/marketing/tracker";
 import { useCartHydrated, useCartStore } from "@/store/useCartStore";
+import { useLanguage } from "@/providers/LanguageProvider";
 import { IProduct } from "@/types";
 
 interface ProductCardProps {
@@ -26,6 +27,7 @@ export default function ProductCard({
   product,
 }: ProductCardProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const hydrated = useCartHydrated();
   const addToCart = useCartStore(
     (state) => state.addToCart
@@ -346,7 +348,7 @@ export default function ProductCard({
             />
 
             <span className="truncate">
-              {hasStock ? "Buy Now" : "Out of Stock"}
+              {hasStock ? t.product.buyNow : t.product.outOfStock}
             </span>
           </button>
 
@@ -384,7 +386,7 @@ export default function ProductCard({
             />
 
             <span className="truncate">
-              {hasStock ? "Add to Cart" : "Unavailable"}
+              {hasStock ? t.product.addToCart : t.product.outOfStock}
             </span>
           </button>
         </div>

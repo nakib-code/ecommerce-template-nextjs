@@ -21,6 +21,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { DEFAULT_MARKETING_SETTINGS } from "@/lib/marketing/defaults";
+import { useLanguage } from "@/providers/LanguageProvider";
 import type {
   AdminMarketingSettingsResponse,
   MarketingEnvStatus,
@@ -67,6 +68,8 @@ const DEFAULT_ENV_STATUS: MarketingEnvStatus = {
 };
 
 export default function AdminMarketingPage() {
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const [activeTab, setActiveTab] = useState<MarketingTabId>("overview");
   const [settings, setSettings] = useState<MarketingSettingsData>(
     DEFAULT_MARKETING_SETTINGS
@@ -200,37 +203,50 @@ export default function AdminMarketingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Marketing &amp; Analytics
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage tracking tags, server-side conversions, cookie consent, and
-            live diagnostics without editing code.
-          </p>
+    <div className="mx-auto max-w-7xl space-y-5">
+      {/* Dark Navy Page Header */}
+      <div className="flex flex-col gap-3 rounded-lg border border-slate-800 bg-[#0F172A] p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white">
+            <BarChart3 className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              {isBn ? "মার্কেটিং ও ট্র্যাকিং" : "Marketing & Analytics"}
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-300 sm:text-sm">
+              {isBn
+                ? "কোনো কোড ছাড়াই Meta Pixel, CAPI, GTM, GA4 এবং Google Ads সেটআপ করুন।"
+                : "Manage tracking tags, server-side conversions, and cookie consent without editing code."}
+            </p>
+          </div>
         </div>
 
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="sm"
           onClick={reloadSettings}
-          className="w-fit"
+          className="inline-flex w-fit items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700 sm:text-sm"
         >
-          <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-          Reload Config
-        </Button>
+          <RefreshCw className="h-3.5 w-3.5" />
+          {isBn ? "রিফ্রেশ" : "Reload Config"}
+        </button>
+      </div>
+
+      {/* Quick Beginner Guide Tip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-4 py-3 text-xs font-medium text-indigo-950 sm:text-sm">
+        <span>
+          {isBn
+            ? "সহজ টিপস: ফেসবুক অ্যাডের জন্য বাম পাশ থেকে Meta Pixel + Meta Conversion API অন করুন, আর গুগল অ্যানালিটিক্সের জন্য GTM বা GA4 চালু করুন।"
+            : "Quick Tip: Enable Meta Pixel + Meta Conversion API for Facebook Ads, and GTM or GA4 for Google Analytics."}
+        </span>
       </div>
 
       {/* Main Split Layout */}
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
         {/* Section Navigation */}
         <nav
           aria-label="Marketing & Analytics sections"
-          className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 lg:h-fit lg:flex-col lg:overflow-visible"
+          className="flex gap-1.5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 lg:h-fit lg:flex-col lg:overflow-visible"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
