@@ -16,21 +16,23 @@ function optional(name: string): string {
 
 export const env = {
   // =========================
-  // Database
+  // Database (enforced at runtime in lib/db.ts)
   // =========================
-  MONGODB_URI: required("MONGODB_URI"),
+  MONGODB_URI: optional("MONGODB_URI"),
 
   // =========================
-  // Google Authentication
+  // Google Authentication (optional if using Email/Password login)
   // =========================
-  GOOGLE_CLIENT_ID: required("GOOGLE_CLIENT_ID"),
-  GOOGLE_CLIENT_SECRET: required("GOOGLE_CLIENT_SECRET"),
+  GOOGLE_CLIENT_ID: optional("GOOGLE_CLIENT_ID"),
+  GOOGLE_CLIENT_SECRET: optional("GOOGLE_CLIENT_SECRET"),
 
   // =========================
   // NextAuth
   // =========================
-  NEXTAUTH_SECRET: required("NEXTAUTH_SECRET"),
-  NEXTAUTH_URL: required("NEXTAUTH_URL"),
+  NEXTAUTH_SECRET: optional("NEXTAUTH_SECRET"),
+  NEXTAUTH_URL:
+    optional("NEXTAUTH_URL") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
 
   // =========================
   // Stripe (optional while COD-only)
@@ -44,7 +46,9 @@ export const env = {
   // =========================
   // Application URLs
   // =========================
-  NEXT_PUBLIC_BASE_URL: required("NEXT_PUBLIC_BASE_URL"),
+  NEXT_PUBLIC_BASE_URL:
+    optional("NEXT_PUBLIC_BASE_URL") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
 
   // =========================
   // Storage Provider ("r2" | "cloudinary")
