@@ -107,31 +107,16 @@ export default function ProductCard({
   return (
     <article
       className="
-        group relative overflow-hidden rounded-2xl sm:rounded-3xl
-        border border-slate-200 bg-white
-        transition-all duration-500
-        hover:-translate-y-1 sm:hover:-translate-y-2
-        hover:border-slate-300
-        hover:shadow-[0_20px_50px_rgba(0,0,0,0.12)]
+        group relative flex flex-col overflow-hidden rounded-xl
+        border border-slate-200/90 bg-white
+        transition-all duration-300
+        hover:-translate-y-0.5
+        hover:border-indigo-300
+        hover:shadow-lg
       "
     >
       {/* ================= IMAGE ================= */}
-      <div className="relative overflow-hidden bg-slate-100">
-        {/* Discount */}
-        {/* <div className="absolute left-2.5 top-2.5 z-20 sm:left-4 sm:top-4">
-          <span
-            className="
-              inline-flex items-center rounded-full
-              bg-black px-2 py-1
-              text-[9px] font-bold text-white
-              shadow-lg
-              sm:px-3 sm:py-1.5 sm:text-xs
-            "
-          >
-            -20%
-          </span>
-        </div> */}
-
+      <div className="relative overflow-hidden bg-slate-50">
         {/* Wishlist */}
         <button
           type="button"
@@ -142,21 +127,20 @@ export default function ProductCard({
             );
           }}
           className="
-            absolute right-2.5 top-2.5 z-20
-            flex h-10 w-10 items-center justify-center
-            rounded-full bg-white/90
-            text-slate-700 shadow-md
+            absolute right-2 top-2 z-20
+            flex h-8 w-8 items-center justify-center
+            rounded-lg bg-white/90
+            text-slate-600 shadow-xs
             backdrop-blur-sm
-            transition-all duration-300
-            hover:scale-110
-            hover:bg-black
+            transition-all duration-200
+            hover:bg-rose-500
             hover:text-white
-            sm:right-4 sm:top-4
+            sm:right-3 sm:top-3 sm:h-9 sm:w-9
           "
         >
           <Heart
-            size={16}
-            className="sm:h-[18px] sm:w-[18px]"
+            size={15}
+            className="sm:h-4 sm:w-4"
           />
         </button>
 
@@ -167,10 +151,8 @@ export default function ProductCard({
         >
           <div
             className="
-              relative h-44 w-full overflow-hidden
-              xs:h-48
-              sm:h-64
-              lg:h-72
+              relative aspect-[4/3] w-full overflow-hidden
+              sm:aspect-square
             "
           >
             {image ? (
@@ -181,10 +163,9 @@ export default function ProductCard({
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                 className="
                   object-cover
-                  transition-transform duration-700
+                  transition-transform duration-500
                   ease-out
                   group-hover:scale-105
-                  sm:group-hover:scale-110
                 "
               />
             ) : (
@@ -201,33 +182,33 @@ export default function ProductCard({
             pointer-events-none absolute inset-x-0 bottom-0
             hidden justify-center
             bg-gradient-to-t from-black/40 to-transparent
-            p-4 opacity-0
-            transition-all duration-500
-            sm:flex sm:p-5
+            p-3 opacity-0
+            transition-all duration-300
+            sm:flex
             group-hover:opacity-100
           "
         >
           <div
             className="
               pointer-events-auto
-              flex translate-y-5 items-center
-              transition-transform duration-500
+              flex translate-y-3 items-center
+              transition-transform duration-300
               group-hover:translate-y-0
             "
           >
             <Link
               href={`/products/${product._id}`}
               className="
-                flex items-center gap-2
-                rounded-full bg-white
-                px-4 py-2.5
-                text-xs font-bold text-black
-                shadow-lg
+                flex items-center gap-1.5
+                rounded-lg bg-white
+                px-3.5 py-2
+                text-xs font-bold text-[#0F172A]
+                shadow-md
                 transition
-                hover:bg-black hover:text-white
+                hover:bg-[#4F46E5] hover:text-white
               "
             >
-              <Eye size={15} />
+              <Eye size={14} />
               Quick View
             </Link>
           </div>
@@ -237,157 +218,140 @@ export default function ProductCard({
       {/* ================= PRODUCT INFO ================= */}
       <div
         className="
-          space-y-2 p-2.5
-          sm:space-y-4 sm:p-5
+          flex flex-1 flex-col justify-between gap-2 p-2.5
+          sm:gap-3 sm:p-4
         "
       >
-        {/* Category */}
-        <p
-          className="
-            truncate
-            text-[9px] font-bold uppercase
-            tracking-[0.12em]
-            text-slate-400
-            sm:text-[11px]
-            sm:tracking-[0.18em]
-          "
-        >
-          {product.category || "General"}
-        </p>
-
-        {/* Title */}
-        <Link href={`/products/${product._id}`}>
-          <h3
+        <div className="space-y-1">
+          {/* Category */}
+          <p
             className="
-              line-clamp-2
-              min-h-[32px]
-              text-xs font-bold leading-4
-              text-slate-900
-              transition-colors duration-300
-              group-hover:text-slate-600
-              sm:min-h-[48px]
-              sm:text-lg sm:leading-6
+              truncate
+              text-[10px] font-bold uppercase
+              tracking-wider
+              text-indigo-600/80
+              sm:text-[11px]
             "
           >
-            {product.title}
-          </h3>
-        </Link>
+            {product.category || "General"}
+          </p>
 
-        {/* Rating */}
-        {rating > 0 && (
-          <div className="flex items-center gap-1">
-            <Star
-              size={12}
-              fill="currentColor"
-              className="text-amber-400 sm:h-[15px] sm:w-[15px]"
-            />
+          {/* Title */}
+          <Link href={`/products/${product._id}`}>
+            <h3
+              className="
+                line-clamp-2
+                min-h-[32px]
+                text-xs font-bold leading-4
+                text-[#0F172A]
+                transition-colors duration-200
+                group-hover:text-[#4F46E5]
+                sm:min-h-[40px]
+                sm:text-sm sm:leading-5
+              "
+            >
+              {product.title}
+            </h3>
+          </Link>
 
-            <span className="text-[11px] font-semibold text-slate-800 sm:text-sm">
-              {rating.toFixed(1)}
-            </span>
-          </div>
-        )}
-
-        {/* Price */}
-        <div className="flex flex-wrap items-end gap-1.5 sm:gap-2.5">
-          <span
-            className={`text-base font-black tracking-tight sm:text-2xl ${
-              pricing.isActive ? "text-red-600" : "text-slate-950"
-            }`}
-          >
-            {formatBDT(pricing.effectivePrice)}
-          </span>
-
-          {pricing.isActive && (
-            <>
-              <span className="pb-0.5 text-[10px] text-slate-400 line-through sm:text-sm">
-                {formatBDT(pricing.regularPrice)}
+          {/* Rating + Price */}
+          <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5">
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span
+                className={`text-sm font-black tracking-tight sm:text-lg ${
+                  pricing.isActive ? "text-rose-600" : "text-[#0F172A]"
+                }`}
+              >
+                {formatBDT(pricing.effectivePrice)}
               </span>
 
-              {pricing.discountPercent > 0 && (
-                <span className="mb-0.5 rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-bold text-red-600 sm:text-[11px]">
-                  -{pricing.discountPercent}%
-                </span>
+              {pricing.isActive && (
+                <>
+                  <span className="text-[10px] text-slate-400 line-through sm:text-xs">
+                    {formatBDT(pricing.regularPrice)}
+                  </span>
+
+                  {pricing.discountPercent > 0 && (
+                    <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-600 sm:text-[10px]">
+                      -{pricing.discountPercent}%
+                    </span>
+                  )}
+                </>
               )}
-            </>
-          )}
+            </div>
+
+            {rating > 0 && (
+              <div className="flex items-center gap-0.5">
+                <Star
+                  size={12}
+                  fill="currentColor"
+                  className="text-amber-400"
+                />
+                <span className="text-[11px] font-semibold text-slate-700">
+                  {rating.toFixed(1)}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* ================= BUTTONS ================= */}
-        <div className="grid gap-1.5 pt-0.5 sm:gap-2 sm:pt-1">
-          {/* Buy Now */}
+        {/* ================= SINGLE-ROW ACTION BUTTONS ================= */}
+        <div className="flex items-center gap-1.5 pt-0.5">
+          {/* Order Now */}
           <button
             type="button"
             disabled={!hasStock}
             onClick={handleBuyNow}
             className="
-              flex min-h-10 min-w-0 items-center
+              flex h-9 flex-1 min-w-0 items-center
               justify-center gap-1
               rounded-lg
-              bg-black
-              px-2 py-2.5
+              bg-[#0F172A]
+              px-2.5
               text-[11px] font-bold text-white
-              transition-all duration-300
-              hover:bg-slate-800
-              hover:shadow-lg
-              active:scale-[0.97]
+              transition-all duration-200
+              hover:bg-[#4F46E5]
+              active:scale-[0.98]
               disabled:cursor-not-allowed
               disabled:bg-slate-300
               disabled:text-slate-600
-              disabled:hover:shadow-none
-              sm:min-h-11
-              sm:gap-2
-              sm:rounded-xl
-              sm:px-4 sm:py-3
-              sm:text-sm
+              sm:h-10
+              sm:gap-1.5
+              sm:px-3
+              sm:text-xs
             "
           >
-            <Zap
-              size={13}
-              className="shrink-0 sm:h-[17px] sm:w-[17px]"
-            />
-
+            <Zap size={13} className="shrink-0 sm:h-3.5 sm:w-3.5" />
             <span className="truncate">
               {hasStock ? t.product.buyNow : t.product.outOfStock}
             </span>
           </button>
 
-          {/* Add To Cart */}
+          {/* Add To Cart (Compact Icon Button on Same Row) */}
           <button
             type="button"
             disabled={!hasStock}
             onClick={handleAddToCart}
+            aria-label={t.product.addToCart}
+            title={t.product.addToCart}
             className="
-              flex min-h-10 min-w-0 items-center
-              justify-center gap-1
+              flex h-9 w-9 shrink-0 items-center
+              justify-center
               rounded-lg
-              border border-slate-200
-              bg-slate-50
-              px-2 py-2.5
-              text-[11px] font-bold text-slate-900
-              transition-all duration-300
-              hover:border-slate-300
-              hover:bg-slate-100
-              hover:shadow-md
+              border border-indigo-200
+              bg-indigo-50
+              text-[#4F46E5]
+              transition-all duration-200
+              hover:border-[#4F46E5]
+              hover:bg-[#4F46E5]
+              hover:text-white
               active:scale-[0.97]
               disabled:cursor-not-allowed
               disabled:opacity-50
-              disabled:hover:shadow-none
-              sm:min-h-11
-              sm:gap-2
-              sm:rounded-xl
-              sm:px-4 sm:py-3
-              sm:text-sm
+              sm:h-10 sm:w-10
             "
           >
-            <ShoppingCart
-              size={13}
-              className="shrink-0 sm:h-[17px] sm:w-[17px]"
-            />
-
-            <span className="truncate">
-              {hasStock ? t.product.addToCart : t.product.outOfStock}
-            </span>
+            <ShoppingCart size={15} strokeWidth={2.2} />
           </button>
         </div>
       </div>
