@@ -19,12 +19,9 @@ import ProductVariantsEditor, {
 } from "@/components/admin/ProductVariantsEditor";
 import { useSingleProduct, useUpdateProduct } from "@/hooks/useProducts";
 import { useCategories } from "@/hooks/useCategories";
-import {
-  normalizeProductPlacement,
-  type ProductPlacement,
-} from "@/lib/product-placement";
+import { normalizeProductPlacement } from "@/lib/product-placement";
 import { useLanguage } from "@/providers/LanguageProvider";
-import type { IProduct, IProductImage } from "@/types";
+import type { IProduct, IProductImage, ProductPlacement } from "@/types";
 
 const MAX_IMAGES = 5;
 
