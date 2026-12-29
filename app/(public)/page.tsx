@@ -9,7 +9,7 @@ import TrustStrip from "@/components/home/TrustStrip";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import connectDB from "@/lib/db";
 import StoreSettings from "@/models/StoreSettings";
-import { getProducts } from "@/service/product.service";
+import { getComboProducts, getProducts } from "@/service/product.service";
 import { getActiveHeroBanners } from "@/service/hero.service";
 import { getWebsiteSettings } from "@/service/settings/website-settings.service";
 
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [banners, featuredProducts, flashSaleProducts, heroTemplate] =
+  const [banners, featuredProducts, flashSaleProducts, comboProducts, heroTemplate] =
     await Promise.all([
       getActiveHeroBanners(),
       getProducts({
@@ -38,6 +38,7 @@ export default async function HomePage() {
         limit: 8,
         flashSale: true,
       }),
+      getComboProducts().catch(() => []),
       connectDB()
         .then(() =>
           StoreSettings.collection.findOne(
@@ -51,6 +52,8 @@ export default async function HomePage() {
         .catch(() => "carousel" as HeroTemplateType),
     ]);
 
+  const hasCombo = comboProducts.length > 0;
+
   return (
     <div className="bg-[#FAF9F6]">
       <Hero banners={banners} template={heroTemplate} />
@@ -62,7 +65,7 @@ export default async function HomePage() {
           flashSaleProducts={flashSaleProducts}
         />
         <FlashSale products={flashSaleProducts} />
-        <PromoBanner />
+        <PromoBanner hasCombo={hasCombo} />
       </div>
 
       <TrustStrip />

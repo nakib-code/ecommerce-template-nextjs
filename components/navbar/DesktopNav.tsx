@@ -16,11 +16,13 @@ import { navLinks } from "./nav-links";
 interface DesktopNavProps {
   siteName?: string;
   logoUrl?: string;
+  hasCombo?: boolean;
 }
 
 export default function DesktopNav({
   siteName = "NAKIVO",
   logoUrl = "",
+  hasCombo = true,
 }: DesktopNavProps) {
   const pathname = usePathname();
   const { locale } = useLanguage();
@@ -39,7 +41,9 @@ export default function DesktopNav({
 
       {/* Navigation */}
       <nav className="flex shrink-0 items-center gap-5 xl:gap-7">
-        {navLinks.map((item) => {
+        {navLinks
+          .filter((item) => hasCombo || item.href !== "/combo")
+          .map((item) => {
           const active =
             item.href === "/"
               ? pathname === "/"

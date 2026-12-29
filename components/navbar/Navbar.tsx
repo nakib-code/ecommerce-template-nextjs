@@ -7,11 +7,13 @@ import { useScrolled } from "@/hooks/useScrolled";
 interface NavbarProps {
   siteName?: string;
   logoUrl?: string;
+  hasCombo?: boolean;
 }
 
 export default function Navbar({
   siteName = "NAKIVO",
   logoUrl = "",
+  hasCombo = true,
 }: NavbarProps) {
   const scrolled = useScrolled();
 
@@ -48,12 +50,12 @@ export default function Navbar({
       >
         {/* Desktop Navigation */}
         <div className="hidden h-full items-center lg:flex">
-          <DesktopNav siteName={siteName} logoUrl={logoUrl} />
+          <DesktopNav siteName={siteName} logoUrl={logoUrl} hasCombo={hasCombo} />
         </div>
 
         {/* Mobile Navigation */}
         <div className="flex h-full items-center lg:hidden">
-          <MobileDrawer siteName={siteName} logoUrl={logoUrl} />
+          <MobileDrawer siteName={siteName} logoUrl={logoUrl} hasCombo={hasCombo} />
         </div>
       </div>
     </header>

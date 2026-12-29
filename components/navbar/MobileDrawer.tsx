@@ -31,11 +31,13 @@ import SmartSearchModal from "./SmartSearchModal";
 interface MobileDrawerProps {
   siteName?: string;
   logoUrl?: string;
+  hasCombo?: boolean;
 }
 
 export default function MobileDrawer({
   siteName = "NAKIVO",
   logoUrl = "",
+  hasCombo = true,
 }: MobileDrawerProps) {
   const { locale } = useLanguage();
   const isBn = locale === "bn";
@@ -245,7 +247,9 @@ export default function MobileDrawer({
         {/* Colorful Navigation */}
         <div className="flex-1 overflow-y-auto p-4">
           <nav className="space-y-1">
-            {navLinks.map((item) => {
+            {navLinks
+              .filter((item) => hasCombo || item.href !== "/combo")
+              .map((item) => {
               const meta: Record<
                 string,
                 { icon: typeof Home; color: string }

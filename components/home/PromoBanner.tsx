@@ -6,17 +6,25 @@ import { ArrowRight, PackagePlus } from "lucide-react";
 
 import { useLanguage } from "@/providers/LanguageProvider";
 
-export default function PromoBanner() {
+interface PromoBannerProps {
+  hasCombo?: boolean;
+}
+
+export default function PromoBanner({ hasCombo = true }: PromoBannerProps) {
   const { locale } = useLanguage();
   const isBn = locale === "bn";
 
   return (
     <section aria-label="Featured promotions" className="w-full py-1 sm:py-3">
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12">
-        {/* Modern 2-Card Bento Promo Grid */}
+        {/* Modern Bento Promo Grid */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-          {/* Primary Promo Card (8 cols) */}
-          <div className="relative isolate flex min-h-[240px] flex-col justify-end overflow-hidden rounded-xl bg-[#0F172A] p-5 sm:min-h-[320px] sm:p-9 lg:col-span-8 lg:p-10">
+          {/* Primary Promo Card (expands to full width when no combo products exist) */}
+          <div
+            className={`relative isolate flex min-h-[240px] flex-col justify-end overflow-hidden rounded-xl bg-[#0F172A] p-5 sm:min-h-[320px] sm:p-9 lg:p-10 ${
+              hasCombo ? "lg:col-span-8" : "lg:col-span-12"
+            }`}
+          >
             <Image
               src="/promo-banner.png"
               alt="New season collection"
@@ -56,7 +64,8 @@ export default function PromoBanner() {
             </div>
           </div>
 
-          {/* Combo Builder Spotlight Card (4 cols) */}
+          {/* Combo Builder Spotlight Card (4 cols — auto-hidden when no combo products exist) */}
+          {hasCombo && (
           <div className="relative isolate flex min-h-[220px] flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-slate-100 via-white to-amber-50/70 p-5 sm:p-8 lg:col-span-4">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
@@ -99,6 +108,7 @@ export default function PromoBanner() {
               </Link>
             </div>
           </div>
+          )}
         </div>
       </div>
     </section>

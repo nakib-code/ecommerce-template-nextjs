@@ -16,12 +16,14 @@ interface FooterProps {
   siteName?: string;
   logoUrl?: string;
   categories?: FooterCategory[];
+  hasCombo?: boolean;
 }
 
 export default function Footer({
   siteName = "NAKIVO",
   logoUrl = "",
   categories = [],
+  hasCombo = true,
 }: FooterProps) {
   const { locale } = useLanguage();
   const isBn = locale === "bn";
@@ -31,7 +33,9 @@ export default function Footer({
 
   const shopLinks = [
     { label: isBn ? "সব প্রোডাক্ট" : "All Products", href: "/products" },
-    { label: isBn ? "কম্বো অফার" : "Combo Deals", href: "/combo" },
+    ...(hasCombo
+      ? [{ label: isBn ? "কম্বো অফার" : "Combo Deals", href: "/combo" }]
+      : []),
     ...categories.slice(0, 3).map((cat) => ({
       label: cat.name,
       href: `/category/${cat.slug}`,
