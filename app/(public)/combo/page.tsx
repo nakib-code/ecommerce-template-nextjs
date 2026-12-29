@@ -4,7 +4,7 @@ import ComboBuilder from "@/components/combo/ComboBuilder";
 import ComboHeroHeader from "@/components/combo/ComboHeroHeader";
 import { getComboProducts } from "@/service/product.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Combo Builder — Pick 3+ Products",

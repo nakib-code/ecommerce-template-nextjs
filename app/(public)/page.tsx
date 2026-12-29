@@ -14,7 +14,7 @@ import { getComboProducts, getProducts } from "@/service/product.service";
 import { getActiveHeroBanners } from "@/service/hero.service";
 import { getWebsiteSettings } from "@/service/settings/website-settings.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { siteName } = await getWebsiteSettings();

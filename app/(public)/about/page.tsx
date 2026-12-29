@@ -7,7 +7,7 @@ import Category from "@/models/Category";
 import Product from "@/models/Product";
 import { getWebsiteSettings } from "@/service/settings/website-settings.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About Us",

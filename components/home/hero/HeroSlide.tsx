@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 import {
@@ -97,12 +96,7 @@ export default function HeroSlide({
           }
         `}
       >
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
-        >
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           {/* Button 1 (Primary — Crisp White on Dark Hero) */}
           <Link
             href={primaryHref}
@@ -172,7 +166,7 @@ export default function HeroSlide({
           >
             {secondaryLabel}
           </Link>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

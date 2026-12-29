@@ -4,7 +4,7 @@ import ContactPageClient from "@/components/contact/ContactPageClient";
 import { getAboutPageContent } from "@/lib/about-settings";
 import { getWebsiteSettings } from "@/service/settings/website-settings.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Contact Us",

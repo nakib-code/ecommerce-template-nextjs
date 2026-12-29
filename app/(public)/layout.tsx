@@ -1,29 +1,14 @@
 import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar/Navbar";
-import { getAboutPageContent } from "@/lib/about-settings";
-import { getAllCategories } from "@/service/category/category.service";
-import { getComboProducts } from "@/service/product.service";
-import { getWebsiteSettings } from "@/service/settings/website-settings.service";
+import { getCachedStoreShell } from "@/lib/store-cache";
 
 export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [{ siteName, logoUrl }, rawCategories, comboProducts, storeInfo] =
-    await Promise.all([
-      getWebsiteSettings(),
-      getAllCategories().catch(() => []),
-      getComboProducts().catch(() => []),
-      getAboutPageContent(),
-    ]);
-
-  const hasCombo = comboProducts.length > 0;
-
-  const footerCategories = rawCategories.slice(0, 3).map((cat) => ({
-    name: cat.name,
-    slug: cat.slug,
-  }));
+  const { siteName, logoUrl, footerCategories, hasCombo, storeInfo } =
+    await getCachedStoreShell();
 
   return (
     <>
