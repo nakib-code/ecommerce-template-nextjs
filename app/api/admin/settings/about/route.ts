@@ -62,6 +62,7 @@ export async function PATCH(req: NextRequest) {
     );
 
     revalidatePath("/about");
+    revalidatePath("/contact");
 
     return NextResponse.json(
       { success: true, data: normalized },
