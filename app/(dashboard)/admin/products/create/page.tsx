@@ -376,10 +376,17 @@ export default function CreateProductPage() {
               </div>
             )}
           </div>
+
+          {/* Optional Size / Color / Weight Variants (Wide Left Column — Matches Edit Product) */}
+          <ProductVariantsEditor
+            variants={variants}
+            onChange={setVariants}
+            defaultStock={Number(stock) || 10}
+          />
         </div>
 
         {/* Right: Product Images & Publish (5 cols) */}
-        <div className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 lg:col-span-5">
+        <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 lg:col-span-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-bold text-slate-950">
@@ -436,19 +443,10 @@ export default function CreateProductPage() {
             )}
           </div>
 
-          {/* Optional Size / Color / Weight Variants */}
-          <div className="mt-4">
-            <ProductVariantsEditor
-              variants={variants}
-              onChange={setVariants}
-              defaultStock={Number(stock) || 10}
-            />
-          </div>
-
           <button
             type="submit"
             disabled={submitting}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#0F172A] text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting
