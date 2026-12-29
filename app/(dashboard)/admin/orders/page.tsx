@@ -664,7 +664,10 @@ export default function AdminOrdersPage() {
                         value={order.status}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) =>
-                          handleStatusChange(order._id, e.target.value)
+                          handleStatusChange(
+                            order._id,
+                            e.target.value as Order["status"]
+                          )
                         }
                         aria-label="Order status"
                         className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold outline-none"
