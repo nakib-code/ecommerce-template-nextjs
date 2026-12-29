@@ -187,7 +187,7 @@ export default function LandingFunnelClient({
     deliveryCharge: baseDelivery,
   });
 
-  const grandTotal = summary.total + upsellSubtotal;
+  const grandTotal = summary.grandTotal + upsellSubtotal;
 
   const toggleUpsell = (id: string) => {
     setSelectedUpsellIds((prev) =>
@@ -304,7 +304,7 @@ export default function LandingFunnelClient({
           typeof json.data?.totalPrice === "number"
             ? json.data.totalPrice
             : grandTotal,
-        shipping: summary.deliveryCharge,
+        shipping: summary.effectiveDelivery,
         paymentType: "COD",
         eventId: json.trackingEventId,
         items: [
@@ -687,7 +687,7 @@ export default function LandingFunnelClient({
                 <div className="flex justify-between text-slate-600">
                   <span>প্যাকেজ মূল্য ({activePkg.label})</span>
                   <span className="font-semibold text-[#0F172A]">
-                    {formatBDT(summary.subtotal)}
+                    {formatBDT(summary.packageTotal)}
                   </span>
                 </div>
                 {upsellSubtotal > 0 && (
@@ -701,9 +701,9 @@ export default function LandingFunnelClient({
                 <div className="mt-1.5 flex justify-between text-slate-600">
                   <span>ডেলিভারি চার্জ</span>
                   <span className="font-semibold text-[#0F172A]">
-                    {summary.deliveryCharge === 0
+                    {summary.effectiveDelivery === 0
                       ? "ফ্রি!"
-                      : formatBDT(summary.deliveryCharge)}
+                      : formatBDT(summary.effectiveDelivery)}
                   </span>
                 </div>
                 <div className="mt-3 flex justify-between border-t border-slate-200 pt-3 text-base font-black text-[#0F172A]">
