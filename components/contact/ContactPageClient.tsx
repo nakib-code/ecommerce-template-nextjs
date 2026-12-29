@@ -12,7 +12,7 @@ import {
   Send,
 } from "lucide-react";
 
-import type { AboutPageContent } from "@/lib/about-settings";
+import type { AboutPageContent } from "@/lib/about-defaults";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 interface ContactPageClientProps {

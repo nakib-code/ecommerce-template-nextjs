@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import {
   DEFAULT_ABOUT_CONTENT,
   type AboutPageContent,
-} from "@/lib/about-settings";
+} from "@/lib/about-defaults";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 export default function AboutPageSettingsCard() {
