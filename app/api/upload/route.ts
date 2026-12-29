@@ -46,13 +46,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const uploaded = await uploadToCloudinary(buffer, "store");
+    const uploaded = await uploadToCloudinary(file, "store");
 
     return NextResponse.json(
       {
         success: true,
-        url: uploaded.url,
+        url: uploaded.secure_url,
         public_id: uploaded.public_id,
       },
       { status: 201 }
