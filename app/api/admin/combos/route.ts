@@ -11,7 +11,9 @@ import Product from "@/models/Product";
 export async function GET() {
   try {
     const auth = await requireStaff();
-    if ("response" in auth) return auth.response;
+    if (!auth.authorized) {
+      return NextResponse.json({ error: auth.message }, { status: auth.status });
+    }
 
     await connectDB();
 
@@ -85,7 +87,9 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireStaff();
-    if ("response" in auth) return auth.response;
+    if (!auth.authorized) {
+      return NextResponse.json({ error: auth.message }, { status: auth.status });
+    }
 
     const body = await req.json();
     const title = typeof body.title === "string" ? body.title.trim() : "";

@@ -12,7 +12,9 @@ export async function PATCH(
 ) {
   try {
     const auth = await requireStaff();
-    if ("response" in auth) return auth.response;
+    if (!auth.authorized) {
+      return NextResponse.json({ error: auth.message }, { status: auth.status });
+    }
 
     const { id } = await context.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -67,7 +69,9 @@ export async function DELETE(
 ) {
   try {
     const auth = await requireStaff();
-    if ("response" in auth) return auth.response;
+    if (!auth.authorized) {
+      return NextResponse.json({ error: auth.message }, { status: auth.status });
+    }
 
     const { id } = await context.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {

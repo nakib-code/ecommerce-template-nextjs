@@ -53,8 +53,8 @@ interface ComboRulesState {
 }
 
 export default function AdminCombosPage() {
-  const { language } = useLanguage();
-  const isBn = language === "bn";
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
 
   const [loading, setLoading] = useState(true);
   const [packages, setPackages] = useState<AdminComboPackage[]>([]);
@@ -250,9 +250,7 @@ export default function AdminCombosPage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <DeliveryTruckLoader
-          label={isBn ? "কম্বো ও বান্ডেল লোড হচ্ছে..." : "Loading combos & bundles..."}
-        />
+        <DeliveryTruckLoader />
       </div>
     );
   }

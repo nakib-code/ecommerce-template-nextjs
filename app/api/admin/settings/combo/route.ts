@@ -9,7 +9,9 @@ import StoreSettings from "@/models/StoreSettings";
 export async function GET() {
   try {
     const auth = await requireStaff();
-    if ("response" in auth) return auth.response;
+    if (!auth.authorized) {
+      return NextResponse.json({ error: auth.message }, { status: auth.status });
+    }
 
     const rules = await getComboRuleSettings();
     return NextResponse.json({ rules });
@@ -25,7 +27,9 @@ export async function GET() {
 export async function PUT(req: NextRequest) {
   try {
     const auth = await requireStaff();
-    if ("response" in auth) return auth.response;
+    if (!auth.authorized) {
+      return NextResponse.json({ error: auth.message }, { status: auth.status });
+    }
 
     const body = await req.json();
     const comboMinItems = Math.min(

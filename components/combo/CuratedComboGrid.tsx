@@ -17,8 +17,8 @@ interface CuratedComboGridProps {
 
 export default function CuratedComboGrid({ packages }: CuratedComboGridProps) {
   const router = useRouter();
-  const { language } = useLanguage();
-  const isBn = language === "bn";
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const addManyToCart = useCartStore((state) => state.addManyToCart);
 
   if (packages.length === 0) return null;
@@ -51,7 +51,7 @@ export default function CuratedComboGrid({ packages }: CuratedComboGridProps) {
         price: discountedUnit,
         category: "Combo",
         stock: item.stock,
-        images: item.image ? [{ url: item.image, public_id: "" }] : [],
+        images: item.image ? [{ url: item.image, publicId: "" }] : [],
       };
       return {
         product: productLike,
