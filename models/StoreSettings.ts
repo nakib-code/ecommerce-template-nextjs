@@ -16,6 +16,10 @@ export interface IStoreSettings {
   minimumOrderAmount: number;
   estimatedDeliveryTime: string;
   heroTemplate?: "carousel" | "split" | "bento";
+  comboMinItems?: number;
+  comboDiscountType?: "none" | "percentage" | "fixed";
+  comboDiscountValue?: number;
+  comboFreeDelivery?: boolean;
 }
 
 const StoreSettingsSchema = new Schema<IStoreSettings>(
@@ -103,6 +107,26 @@ const StoreSettingsSchema = new Schema<IStoreSettings>(
       required: true,
       default: "2–5 business days",
       trim: true,
+    },
+    comboMinItems: {
+      type: Number,
+      default: 3,
+      min: 2,
+      max: 20,
+    },
+    comboDiscountType: {
+      type: String,
+      enum: ["none", "percentage", "fixed"],
+      default: "none",
+    },
+    comboDiscountValue: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    comboFreeDelivery: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

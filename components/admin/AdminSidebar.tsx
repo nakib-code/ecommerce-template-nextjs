@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Boxes,
+  Gift,
   ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -88,6 +89,14 @@ const menuItems = [
     href: "/admin/coupons",
     icon: TicketPercent,
     color: "text-rose-400",
+    adminOnly: false,
+  },
+  {
+    label: "Combos & Bundles",
+    labelBn: "কম্বো ও বান্ডেল",
+    href: "/admin/combos",
+    icon: Gift,
+    color: "text-amber-400",
     adminOnly: false,
   },
   {
