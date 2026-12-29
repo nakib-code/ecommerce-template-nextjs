@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 
 import { validateComboOrderItems } from "@/lib/combo";
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
 import { formatBDT } from "@/lib/currency";
 import { fetchProductsByIds } from "@/lib/fetch-products-by-ids";
 import { isValidPhoneNumber } from "@/lib/order-validation";
@@ -497,13 +498,7 @@ export default function CheckoutPage() {
   };
 
   if (!hydrated) {
-    return (
-      <div className="min-h-screen bg-[#FAF9F6]">
-        <div className="mx-auto w-full max-w-[1400px] px-4 py-10 sm:px-6 lg:px-8">
-          <div className="h-96 animate-pulse rounded-xl border border-slate-200 bg-white" />
-        </div>
-      </div>
-    );
+    return <DeliveryTruckLoader />;
   }
 
   const isSubmitDisabled =

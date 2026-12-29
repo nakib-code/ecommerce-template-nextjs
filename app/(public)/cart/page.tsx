@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
 import { validateComboOrderItems } from "@/lib/combo";
 import { formatBDT } from "@/lib/currency";
 import { fetchProductsByIds } from "@/lib/fetch-products-by-ids";
@@ -133,7 +134,7 @@ export default function CartPage() {
   }, [mounted, cartIdsKey, syncCartWithProducts]);
 
   if (!mounted) {
-    return <div className="min-h-screen bg-[#FAF9F6]" />;
+    return <DeliveryTruckLoader />;
   }
 
   const totalPrice = getTotalPrice();

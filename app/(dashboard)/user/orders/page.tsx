@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,23 +70,7 @@ export default function UserOrdersPage() {
 
   // Loading
   if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <div className="h-8 w-40 animate-pulse rounded bg-muted" />
-          <div className="mt-2 h-4 w-64 animate-pulse rounded bg-muted" />
-        </div>
-
-        <div className="space-y-4">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-52 animate-pulse rounded-2xl border bg-muted/40"
-            />
-          ))}
-        </div>
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   // Error
