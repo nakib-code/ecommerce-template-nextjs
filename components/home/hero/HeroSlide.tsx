@@ -103,7 +103,7 @@ export default function HeroSlide({
           transition={{ duration: 0.45 }}
           className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
         >
-          {/* Button 1 (Primary) */}
+          {/* Button 1 (Primary — Crisp White on Dark Hero) */}
           <Link
             href={primaryHref}
             className="
@@ -112,16 +112,16 @@ export default function HeroSlide({
               items-center
               justify-center
               rounded-lg
-              bg-[#4F46E5]
+              bg-white
               px-5
               py-2.5
               text-sm
               font-bold
-              text-white
+              text-[#0F172A]
               shadow-lg
-              shadow-indigo-950/30
+              shadow-black/25
               transition
-              hover:bg-[#4338CA]
+              hover:bg-slate-100
               active:scale-[0.98]
               sm:min-h-[46px]
               sm:px-6

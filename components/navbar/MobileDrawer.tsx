@@ -114,12 +114,12 @@ export default function MobileDrawer({
               justify-center
               rounded-lg
               border
-              border-amber-200/80
-              bg-amber-50
-              text-amber-700
+              border-slate-200/80
+              bg-slate-100/80
+              text-slate-800
               transition-colors
-              hover:bg-amber-100
-              hover:text-amber-900
+              hover:bg-slate-200/80
+              hover:text-[#0F172A]
             "
           >
             <ShoppingBag size={19} strokeWidth={2.2} />

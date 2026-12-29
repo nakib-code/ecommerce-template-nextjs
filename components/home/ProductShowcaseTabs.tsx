@@ -43,8 +43,8 @@ export default function ProductShowcaseTabs({
                 onClick={() => setActiveTab("featured")}
                 className={`flex h-full items-center rounded-md px-3.5 text-xs font-bold transition sm:px-4 sm:text-sm ${
                   activeTab === "featured"
-                    ? "bg-[#4F46E5] text-white shadow-xs"
-                    : "text-slate-600 hover:text-[#4F46E5]"
+                    ? "bg-[#0F172A] text-white shadow-xs"
+                    : "text-slate-600 hover:text-[#0F172A]"
                 }`}
               >
                 {locale === "bn" ? "ফিচার্ড" : "Featured"}
@@ -66,7 +66,7 @@ export default function ProductShowcaseTabs({
 
             <Link
               href="/products"
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 text-xs font-bold text-[#4F46E5] transition hover:border-[#4F46E5] hover:bg-[#4F46E5] hover:text-white sm:px-4 sm:text-sm"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-bold text-[#0F172A] shadow-xs transition hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white sm:px-4 sm:text-sm"
             >
               {locale === "bn" ? "সব দেখুন" : "Shop All"}
               <ArrowRight className="h-3.5 w-3.5" />
