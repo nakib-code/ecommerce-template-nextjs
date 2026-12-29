@@ -5,6 +5,7 @@ import LandingFunnelClient from "@/components/landing/LandingFunnelClient";
 import connectDB from "@/lib/db";
 import { buildDefaultLandingPackages } from "@/lib/landing-page";
 import LandingPage from "@/models/LandingPage";
+import Product from "@/models/Product";
 import StoreSettings from "@/models/StoreSettings";
 import { getWebsiteSettings } from "@/service/settings/website-settings.service";
 
@@ -37,7 +38,7 @@ export default async function SingleProductLandingPage({ params }: PageProps) {
 
   const [landingPage, storeSettings, websiteSettings] = await Promise.all([
     LandingPage.findOne({ slug, isActive: true })
-      .populate("product", "title price images description")
+      .populate("product", "title price images description category stock variants")
       .lean(),
     StoreSettings.findOne({ key: "store" })
       .select("insideDhakaCharge outsideDhakaCharge")
@@ -53,9 +54,49 @@ export default async function SingleProductLandingPage({ params }: PageProps) {
     _id: unknown;
     title: string;
     price: number;
+    category?: string;
+    stock?: number;
     description?: string;
     images?: Array<{ url: string }>;
+    variants?: Array<{
+      sku: string;
+      name?: string;
+      size?: string;
+      color?: string;
+      price?: number;
+      stock: number;
+    }>;
   };
+
+  // Fetch up to 3 in-stock related products from the same category for 1-click Order Bump upsells
+  let rawUpsells = await Product.find({
+    _id: { $ne: prod._id },
+    ...(prod.category ? { category: prod.category } : {}),
+    stock: { $gt: 0 },
+    placement: { $ne: "combo" },
+  })
+    .select("title price images category stock")
+    .limit(3)
+    .lean();
+
+  if (rawUpsells.length === 0) {
+    rawUpsells = await Product.find({
+      _id: { $ne: prod._id },
+      stock: { $gt: 0 },
+      placement: { $ne: "combo" },
+    })
+      .select("title price images category stock")
+      .limit(3)
+      .lean();
+  }
+
+  const upsellProducts = rawUpsells.map((u) => ({
+    _id: String(u._id),
+    title: u.title,
+    price: Number(u.price || 0),
+    category: u.category || "",
+    image: u.images?.[0]?.url || "",
+  }));
 
   const packages =
     Array.isArray(landingPage.packages) && landingPage.packages.length > 0
@@ -74,10 +115,22 @@ export default async function SingleProductLandingPage({ params }: PageProps) {
       product={{
         _id: String(prod._id),
         title: prod.title,
-        price: prod.price,
+        price: Number(prod.price || 0),
+        category: prod.category || "",
+        stock: Number(prod.stock ?? 0),
         image: prod.images?.[0]?.url || "",
         description: prod.description || "",
+        variants: Array.isArray(prod.variants)
+          ? prod.variants.map((v) => ({
+              sku: v.sku,
+              size: v.size || "",
+              color: v.color || "",
+              ...(typeof v.price === "number" ? { price: v.price } : {}),
+              stock: Number(v.stock ?? 0),
+            }))
+          : [],
       }}
+      upsellProducts={upsellProducts}
       insideDhakaCharge={storeSettings?.insideDhakaCharge ?? 60}
       outsideDhakaCharge={storeSettings?.outsideDhakaCharge ?? 120}
     />
