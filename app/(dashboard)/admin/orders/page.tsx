@@ -617,7 +617,8 @@ export default function AdminOrdersPage() {
                             #{order._id.slice(-8).toUpperCase()}
                           </p>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {order.orderItems?.length ?? 0} item types
+                            {order.orderItems?.length ?? 0}{" "}
+                            {isBn ? "টি পণ্য" : "items"}
                           </p>
                         </div>
                       </div>
@@ -670,7 +671,13 @@ export default function AdminOrdersPage() {
                             : "bg-amber-50 text-amber-700"
                         }`}
                       >
-                        {order.isPaid ? "Paid" : "Unpaid"}
+                        {order.isPaid
+                          ? isBn
+                            ? "পেইড"
+                            : "Paid"
+                          : isBn
+                            ? "বাকি (COD)"
+                            : "Unpaid"}
                       </span>
                     </td>
 
@@ -711,7 +718,7 @@ export default function AdminOrdersPage() {
                         className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition hover:bg-muted"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        View
+                        {isBn ? "দেখুন" : "View"}
                       </button>
                     </td>
                   </tr>
