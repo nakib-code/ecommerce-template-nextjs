@@ -246,79 +246,20 @@ export default function MobileDrawer({
         <div className="flex-1 overflow-y-auto p-4">
           <nav className="space-y-1">
             {navLinks.map((item) => {
-              if (item.title === "Categories") {
-                return (
-                  <div key={item.title}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCategoryOpen((previous) => !previous)
-                      }
-                      className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-sm font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
-                    >
-                      <span className="flex items-center gap-3">
-                        <Layers className="h-4 w-4 text-teal-400" />
-                        {isBn ? "ক্যাটাগরি" : "Categories"}
-                      </span>
-
-                      <ChevronDown
-                        size={17}
-                        className={`text-slate-400 transition-transform duration-200 ${
-                          categoryOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-
-                    {categoryOpen && (
-                      <div className="ml-4 mt-1 space-y-1 border-l border-slate-700 pl-3">
-                        {categoriesLoading ? (
-                          <div className="px-3 py-2 text-xs text-slate-400">
-                            {isBn ? "লোড হচ্ছে..." : "Loading categories..."}
-                          </div>
-                        ) : categoriesError ? (
-                          <div className="px-3 py-2 text-xs text-rose-400">
-                            {isBn ? "লোড করা যায়নি" : "Failed to load categories"}
-                          </div>
-                        ) : categories.length === 0 ? (
-                          <div className="px-3 py-2 text-xs text-slate-400">
-                            {isBn ? "কোনো ক্যাটাগরি নেই" : "No categories found"}
-                          </div>
-                        ) : (
-                          categories.map((category) => (
-                            <Link
-                              key={category._id}
-                              href={`/category/${category.slug}`}
-                              onClick={closeDrawer}
-                              className="block rounded-md px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-                            >
-                              {category.name}
-                            </Link>
-                          ))
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-
-              if (!("href" in item)) {
-                return null;
-              }
-
               const meta: Record<
                 string,
-                { icon: typeof Home; color: string; bn: string }
+                { icon: typeof Home; color: string }
               > = {
-                Home: { icon: Home, color: "text-sky-400", bn: "হোম" },
-                Shop: { icon: Store, color: "text-indigo-400", bn: "শপ" },
-                Combo: { icon: Package, color: "text-amber-400", bn: "কম্বো অফার" },
-                About: { icon: Info, color: "text-violet-400", bn: "আমাদের সম্পর্কে" },
-                Contact: { icon: PhoneCall, color: "text-emerald-400", bn: "যোগাযোগ" },
+                Home: { icon: Home, color: "text-sky-400" },
+                Shop: { icon: Store, color: "text-indigo-400" },
+                Combo: { icon: Package, color: "text-amber-400" },
+                "Track Order": { icon: Truck, color: "text-rose-400" },
+                About: { icon: Info, color: "text-violet-400" },
+                Contact: { icon: PhoneCall, color: "text-emerald-400" },
               };
               const m = meta[item.title] ?? {
                 icon: Store,
                 color: "text-slate-400",
-                bn: item.title,
               };
               const Icon = m.icon;
 
@@ -330,20 +271,10 @@ export default function MobileDrawer({
                   className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
                 >
                   <Icon className={`h-4 w-4 ${m.color}`} />
-                  {isBn ? m.bn : item.title}
+                  {isBn ? item.bn : item.title}
                 </Link>
               );
             })}
-
-            {/* Track Order Shortcut */}
-            <Link
-              href="/track"
-              onClick={closeDrawer}
-              className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
-            >
-              <Truck className="h-4 w-4 text-rose-400" />
-              {isBn ? "অর্ডার ট্র্যাক করুন" : "Track Order"}
-            </Link>
           </nav>
 
           {/* User */}

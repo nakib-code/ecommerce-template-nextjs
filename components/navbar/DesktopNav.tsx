@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Search, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 
 import { useCartHydrated, useCartStore } from "@/store/useCartStore";
+import { useLanguage } from "@/providers/LanguageProvider";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SmartSearchModal from "./SmartSearchModal";
 
 import Logo from "./Logo";
 import UserProfileDropdown from "./UserProfileDropdown";
-import CategoryMegaMenu from "./CategoryMegaMenu";
 import { navLinks } from "./nav-links";
 
 interface DesktopNavProps {
@@ -23,11 +23,11 @@ export default function DesktopNav({
   logoUrl = "",
 }: DesktopNavProps) {
   const pathname = usePathname();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
 
   const hydrated = useCartHydrated();
-  const storedItems = useCartStore((state) =>
-    state.getTotalItems()
-  );
+  const storedItems = useCartStore((state) => state.getTotalItems());
   const totalItems = hydrated ? storedItems : 0;
 
   return (
@@ -38,62 +38,8 @@ export default function DesktopNav({
       </div>
 
       {/* Navigation */}
-      <nav className="flex shrink-0 items-center gap-5 xl:gap-8">
+      <nav className="flex shrink-0 items-center gap-5 xl:gap-7">
         {navLinks.map((item) => {
-          if (item.title === "Categories") {
-            const active = pathname.startsWith("/category");
-
-            return (
-              <div
-                key={item.title}
-                className="group relative"
-              >
-                <button
-                  type="button"
-                  aria-haspopup="true"
-                  className={`flex items-center gap-1 whitespace-nowrap py-2 text-sm font-semibold transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                    active ? "text-black" : "text-slate-700"
-                  }`}
-                >
-                  Categories
-
-                  <ChevronDown
-                    size={16}
-                    className="transition-transform duration-300 group-hover:rotate-180 group-focus-within:rotate-180"
-                  />
-                </button>
-
-                {/* Underline */}
-                <span
-                  className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-black transition-all duration-300 ${
-                    active
-                      ? "w-full"
-                      : "w-0 group-hover:w-full group-focus-within:w-full"
-                  }`}
-                />
-
-                {/* Mega Menu */}
-                <div
-                  className="
-                    invisible absolute left-1/2 top-full z-50 mt-3
-                    w-[min(720px,calc(100vw-2rem))]
-                    -translate-x-1/2 rounded-2xl border
-                    border-slate-200 bg-white p-5 opacity-0 shadow-xl
-                    transition-all duration-200
-                    group-hover:visible group-hover:opacity-100
-                    group-focus-within:visible group-focus-within:opacity-100
-                  "
-                >
-                  <CategoryMegaMenu />
-                </div>
-              </div>
-            );
-          }
-
-          if (!("href" in item)) {
-            return null;
-          }
-
           const active =
             item.href === "/"
               ? pathname === "/"
@@ -108,20 +54,18 @@ export default function DesktopNav({
               className="group relative whitespace-nowrap py-2 text-sm font-semibold"
             >
               <span
-                className={`transition-colors duration-300 ${
+                className={`transition-colors duration-200 ${
                   active
-                    ? "text-black"
-                    : "text-slate-600 group-hover:text-black"
+                    ? "text-[#0F172A]"
+                    : "text-slate-600 group-hover:text-[#0F172A]"
                 }`}
               >
-                {item.title}
+                {isBn ? item.bn : item.title}
               </span>
 
               <span
-                className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-black transition-all duration-300 ${
-                  active
-                    ? "w-full"
-                    : "w-0 group-hover:w-full"
+                className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-[#0F172A] transition-all duration-200 ${
+                  active ? "w-full" : "w-0 group-hover:w-full"
                 }`}
               />
             </Link>
@@ -130,7 +74,7 @@ export default function DesktopNav({
       </nav>
 
       {/* Right Side */}
-      <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 xl:gap-4">
+      <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2.5">
         {/* Language Switcher (EN | বাংলা) */}
         <LanguageSwitcher />
 
@@ -143,18 +87,12 @@ export default function DesktopNav({
           aria-label={`Shopping cart${
             totalItems > 0 ? `, ${totalItems} items` : ""
           }`}
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition hover:bg-slate-100"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-100/80 text-slate-800 transition hover:bg-slate-200/80 hover:text-[#0F172A]"
         >
-          <ShoppingBag size={22} />
+          <ShoppingBag size={19} strokeWidth={2.2} />
 
           {totalItems > 0 && (
-            <span
-              className="
-                absolute -right-1 -top-1 flex h-5 min-w-5
-                items-center justify-center rounded-full
-                bg-red-600 px-1 text-[10px] font-bold text-white
-              "
-            >
+            <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-rose-600 px-1 text-[10px] font-bold text-white shadow-xs">
               {totalItems > 99 ? "99+" : totalItems}
             </span>
           )}
