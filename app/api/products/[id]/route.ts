@@ -274,6 +274,17 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       updateData.stock = stock;
     }
 
+    const rawCostPrice = formData.get("costPrice")?.toString();
+    if (rawCostPrice !== undefined) {
+      const trimmedCost = rawCostPrice.trim();
+      if (trimmedCost !== "") {
+        const parsedCost = Number(trimmedCost);
+        if (Number.isFinite(parsedCost) && parsedCost >= 0) {
+          updateData.costPrice = parsedCost;
+        }
+      }
+    }
+
     // ========================================
     // Variants (Optional Size / Color / Weight)
     // ========================================

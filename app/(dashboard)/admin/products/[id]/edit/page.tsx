@@ -42,6 +42,10 @@ function EditProductForm({ id, product }: EditProductFormProps) {
     description: product.description || "",
     category: product.category || "",
     price: Number.isFinite(Number(product.price)) ? String(product.price) : "",
+    costPrice:
+      product.costPrice !== undefined && product.costPrice !== null
+        ? String(product.costPrice)
+        : "",
     stock: Number.isFinite(Number(product.stock)) ? String(product.stock) : "",
     placement: normalizeProductPlacement(product.placement) as ProductPlacement,
     comboPrice:
@@ -140,6 +144,9 @@ function EditProductForm({ id, product }: EditProductFormProps) {
     formData.append("description", description);
     formData.append("category", category);
     formData.append("price", String(price));
+    if (form.costPrice.trim() !== "") {
+      formData.append("costPrice", form.costPrice.trim());
+    }
     formData.append("stock", String(stock));
     formData.append("variants", JSON.stringify(variants));
     formData.append("placement", form.placement);
@@ -251,7 +258,7 @@ function EditProductForm({ id, product }: EditProductFormProps) {
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <div>
                 <label
                   htmlFor="category"
@@ -298,6 +305,39 @@ function EditProductForm({ id, product }: EditProductFormProps) {
                   disabled={updateProduct.isPending}
                   className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
                 />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="costPrice"
+                  className="mb-1.5 block text-xs font-bold text-slate-700"
+                >
+                  {isBn ? "কেনা দাম (৳)" : "Cost Price (৳)"}
+                </label>
+                <input
+                  id="costPrice"
+                  name="costPrice"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={form.costPrice}
+                  onChange={handleChange}
+                  placeholder="750"
+                  disabled={updateProduct.isPending}
+                  className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
+                />
+                {Number(form.price) > 0 && Number(form.costPrice) > 0 && (
+                  <p
+                    className={`mt-1 text-[10px] font-bold ${
+                      Number(form.price) - Number(form.costPrice) >= 0
+                        ? "text-emerald-600"
+                        : "text-rose-600"
+                    }`}
+                  >
+                    {isBn ? "লাভ:" : "Profit:"} ৳
+                    {Math.round(Number(form.price) - Number(form.costPrice))}
+                  </p>
+                )}
               </div>
 
               <div>

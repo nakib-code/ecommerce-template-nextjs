@@ -681,11 +681,24 @@ export async function POST(req: NextRequest) {
         ? parsedVariants.reduce((sum, v) => sum + v.stock, 0)
         : stock;
 
+    const rawCostPrice = formData.get("costPrice")?.toString().trim();
+    const parsedCostPrice =
+      rawCostPrice !== undefined && rawCostPrice !== ""
+        ? Number(rawCostPrice)
+        : undefined;
+    const validCostPrice =
+      parsedCostPrice !== undefined &&
+      Number.isFinite(parsedCostPrice) &&
+      parsedCostPrice >= 0
+        ? parsedCostPrice
+        : undefined;
+
     try {
       product = await Product.create({
         title,
         description,
         price,
+        ...(validCostPrice !== undefined ? { costPrice: validCostPrice } : {}),
         category,
         stock: effectiveStock,
         ...(parsedVariants.length > 0 ? { variants: parsedVariants } : {}),

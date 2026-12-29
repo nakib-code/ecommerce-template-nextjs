@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 
 import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+import ProfitLossPanel from "@/components/admin/ProfitLossPanel";
 import { formatBDT } from "@/lib/currency";
 import { useLanguage } from "@/providers/LanguageProvider";
 
@@ -65,7 +66,7 @@ interface StockMovementRow {
   createdAt: string;
 }
 
-type InventoryTab = "all" | "low" | "fast" | "dead" | "ledger";
+type InventoryTab = "all" | "low" | "fast" | "dead" | "ledger" | "pnl";
 
 export default function AdminInventoryPage() {
   const { locale } = useLanguage();
@@ -400,6 +401,10 @@ export default function AdminInventoryPage() {
               key: "ledger" as const,
               label: isBn ? "স্টক লগ" : "Stock Ledger",
             },
+            {
+              key: "pnl" as const,
+              label: isBn ? "লাভ-লস (P&L)" : "Profit & Loss",
+            },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -416,7 +421,7 @@ export default function AdminInventoryPage() {
           ))}
         </div>
 
-        {activeTab !== "ledger" && (
+        {activeTab !== "ledger" && activeTab !== "pnl" && (
           <div className="relative w-full sm:max-w-xs">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -431,8 +436,10 @@ export default function AdminInventoryPage() {
         )}
       </div>
 
-      {/* Main Content: Products Table OR Stock Ledger */}
-      {loading ? (
+      {/* Main Content: Products Table OR Stock Ledger OR Profit & Loss */}
+      {activeTab === "pnl" ? (
+        <ProfitLossPanel />
+      ) : loading ? (
         <div className="rounded-lg border border-slate-200 bg-white">
           <DeliveryTruckLoader compact />
         </div>

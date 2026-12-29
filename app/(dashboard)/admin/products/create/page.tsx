@@ -49,6 +49,7 @@ export default function CreateProductPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [costPrice, setCostPrice] = useState("");
   const [category, setCategory] = useState("");
   const [stock, setStock] = useState("");
   const [variants, setVariants] = useState<VariantDraft[]>([]);
@@ -159,6 +160,9 @@ export default function CreateProductPage() {
       formData.append("title", title.trim());
       formData.append("description", description.trim());
       formData.append("price", price);
+      if (costPrice.trim() !== "") {
+        formData.append("costPrice", costPrice.trim());
+      }
       formData.append("category", category);
       formData.append("stock", stock);
       if (variants.length > 0) {
@@ -275,10 +279,10 @@ export default function CreateProductPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">
-                {isBn ? "মূল্য (৳) *" : "Price (৳) *"}
+                {isBn ? "বিক্রয় মূল্য (৳) *" : "Price (৳) *"}
               </label>
               <input
                 type="number"
@@ -288,8 +292,35 @@ export default function CreateProductPage() {
                 placeholder="1200"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
               />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                {isBn ? "কেনা দাম (৳)" : "Cost Price (৳)"}
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="750"
+                value={costPrice}
+                onChange={(e) => setCostPrice(e.target.value)}
+                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
+              />
+              {Number(price) > 0 && Number(costPrice) > 0 && (
+                <p
+                  className={`mt-1 text-[10px] font-bold ${
+                    Number(price) - Number(costPrice) >= 0
+                      ? "text-emerald-600"
+                      : "text-rose-600"
+                  }`}
+                >
+                  {isBn ? "লাভ:" : "Profit:"} ৳
+                  {Math.round(Number(price) - Number(costPrice))}
+                </p>
+              )}
             </div>
 
             <div>
@@ -303,11 +334,11 @@ export default function CreateProductPage() {
                 placeholder="20"
                 value={stock}
                 onChange={(e) => setStock(e.target.value)}
-                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white"
+                className="w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
               />
             </div>
 
-            <div className="col-span-2 sm:col-span-1">
+            <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">
                 {isBn ? "ক্যাটাগরি *" : "Category *"}
               </label>
