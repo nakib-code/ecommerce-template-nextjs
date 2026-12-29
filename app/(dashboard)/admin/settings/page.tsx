@@ -30,6 +30,7 @@ import {
 import { useLanguage } from "@/providers/LanguageProvider";
 import CourierSettingsCard from "@/components/admin/CourierSettingsCard";
 import CheckoutFraudSettingsCard from "@/components/admin/CheckoutFraudSettingsCard";
+import AboutPageSettingsCard from "@/components/admin/AboutPageSettingsCard";
 
 interface WebsiteSettings {
   siteName: string;
@@ -779,6 +780,9 @@ export default function AdminSettingsPage() {
 
       {/* Fraud Protection, Phone Blocklist & Optional Checkout Email */}
       <CheckoutFraudSettingsCard />
+
+      {/* About Us Page CMS Editor */}
+      <AboutPageSettingsCard />
     </div>
   );
 }
