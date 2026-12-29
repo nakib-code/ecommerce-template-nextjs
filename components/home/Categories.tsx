@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import CategorySectionHeader from "./CategorySectionHeader";
 import connectDB from "@/lib/db";
 import StoreSettings from "@/models/StoreSettings";
 import { getAllCategories } from "@/service/category/category.service";
@@ -45,11 +46,7 @@ export default async function Categories() {
       className="w-full overflow-x-clip bg-background"
     >
       <div className="site-container">
-        <div className="mb-3.5 sm:mb-4">
-          <h2 className="text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-xl">
-            Shop by Category
-          </h2>
-        </div>
+        <CategorySectionHeader />
 
         {/* Mode 1: Horizontal Scrollable Text-Only Slider */}
         {displayMode === "text-only" ? (

@@ -1,30 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Mail,
-  MapPin,
-  Phone,
-  ArrowUpRight,
-} from "lucide-react";
+import { Mail, MapPin, Phone, ArrowUpRight } from "lucide-react";
+
 import { CookiePreferencesButton } from "@/components/marketing/CookieConsentBanner";
-
-const baseShopLinks = [
-  { label: "All Products", href: "/products" },
-  { label: "Combo Deals", href: "/combo" },
-];
-
-const supportLinks = [
-  { label: "My Account", href: "/user" },
-  { label: "My Orders", href: "/user/orders" },
-  { label: "Shopping Cart", href: "/cart" },
-  { label: "Contact Us", href: "/contact" },
-];
-
-const companyLinks = [
-  { label: "About Us", href: "/about" },
-  { label: "Shop All", href: "/products" },
-  { label: "Contact Support", href: "/contact" },
-];
+import { useLanguage } from "@/providers/LanguageProvider";
 
 interface FooterCategory {
   name: string;
@@ -42,21 +23,39 @@ export default function Footer({
   logoUrl = "",
   categories = [],
 }: FooterProps) {
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
+
   const displayName = siteName.trim() || "NAKIVO";
   const initial = displayName.charAt(0).toUpperCase();
+
   const shopLinks = [
-    ...baseShopLinks,
+    { label: isBn ? "সব প্রোডাক্ট" : "All Products", href: "/products" },
+    { label: isBn ? "কম্বো অফার" : "Combo Deals", href: "/combo" },
     ...categories.slice(0, 3).map((cat) => ({
       label: cat.name,
       href: `/category/${cat.slug}`,
     })),
   ];
 
+  const supportLinks = [
+    { label: isBn ? "অর্ডার ট্র্যাক করুন" : "Track Order", href: "/track" },
+    { label: isBn ? "আমার অ্যাকাউন্ট" : "My Account", href: "/user" },
+    { label: isBn ? "আমার অর্ডার" : "My Orders", href: "/user/orders" },
+    { label: isBn ? "শপিং কার্ট" : "Shopping Cart", href: "/cart" },
+  ];
+
+  const companyLinks = [
+    { label: isBn ? "আমাদের সম্পর্কে" : "About Us", href: "/about" },
+    { label: isBn ? "সব দেখুন" : "Shop All", href: "/products" },
+    { label: isBn ? "যোগাযোগ করুন" : "Contact Us", href: "/contact" },
+  ];
+
   return (
-    <footer className="border-t border-white/10 bg-slate-950 text-white">
+    <footer className="border-t border-white/10 bg-[#0F172A] text-white">
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Main Footer */}
-        <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-10 lg:py-12">
+        <div className="grid grid-cols-1 gap-8 py-8 sm:py-10 lg:grid-cols-5 lg:gap-10 lg:py-12">
           {/* Brand & Contact */}
           <div className="lg:col-span-2">
             <Link
@@ -65,118 +64,104 @@ export default function Footer({
               className="group inline-flex items-center gap-3"
             >
               {logoUrl ? (
-                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 transition-transform duration-300 group-hover:rotate-3">
+                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 transition-transform duration-300 group-hover:rotate-3">
                   <Image
                     src={logoUrl}
                     alt={displayName}
                     fill
-                    sizes="44px"
+                    sizes="40px"
                     className="object-contain p-1"
                   />
                 </span>
               ) : (
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-lg font-black text-slate-950 transition-transform duration-300 group-hover:rotate-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-base font-black text-[#0F172A] transition-transform duration-300 group-hover:rotate-3">
                   {initial}
                 </span>
               )}
 
-              <span className="text-2xl font-black tracking-tight">
+              <span className="text-xl font-black tracking-tight sm:text-2xl">
                 {displayName}
                 <span className="text-slate-400">.</span>
               </span>
             </Link>
 
-            <p className="mt-5 max-w-md text-sm leading-7 text-slate-400">
-              Discover quality products, modern style, and everyday
-              essentials—all in one place. We make online shopping
-              simple, reliable, and enjoyable.
+            <p className="mt-3.5 max-w-md text-xs leading-6 text-slate-400 sm:text-sm">
+              {isBn
+                ? "মানসম্মত প্রোডাক্ট, আধুনিক স্টাইল এবং প্রতিদিনের প্রয়োজনীয় সবকিছু—এক জায়গায়। নিরাপদ ও সহজ অনলাইন শপিং অভিজ্ঞতা।"
+                : "Discover quality products, modern style, and everyday essentials—all in one place. Simple, reliable online shopping."}
             </p>
 
             {/* Contact Information */}
-            <div className="mt-6 space-y-4">
+            <div className="mt-4 space-y-2.5 sm:mt-5 sm:space-y-3">
               <a
                 href="mailto:support@nakivo.com"
-                className="group flex w-fit items-center gap-3 text-sm text-slate-400 transition-colors hover:text-white"
+                className="group flex w-fit items-center gap-2.5 text-xs text-slate-400 transition-colors hover:text-white sm:text-sm"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 transition-colors group-hover:bg-white group-hover:text-slate-950">
-                  <Mail size={16} />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 transition-colors group-hover:bg-white group-hover:text-[#0F172A]">
+                  <Mail size={14} />
                 </span>
                 support@nakivo.com
               </a>
 
               <a
                 href="tel:+8801856682104"
-                className="group flex w-fit items-center gap-3 text-sm text-slate-400 transition-colors hover:text-white"
+                className="group flex w-fit items-center gap-2.5 text-xs text-slate-400 transition-colors hover:text-white sm:text-sm"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 transition-colors group-hover:bg-white group-hover:text-slate-950">
-                  <Phone size={16} />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 transition-colors group-hover:bg-white group-hover:text-[#0F172A]">
+                  <Phone size={14} />
                 </span>
                 +880 1856-682104
               </a>
 
-              <div className="flex items-center gap-3 text-sm text-slate-400">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5">
-                  <MapPin size={16} />
+              <div className="flex items-center gap-2.5 text-xs text-slate-400 sm:text-sm">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5">
+                  <MapPin size={14} />
                 </span>
-                Dhaka, Bangladesh
+                {isBn ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}
               </div>
             </div>
           </div>
 
-          {/* Shop */}
-          <FooterColumn title="Shop" links={shopLinks} />
-
-          {/* Support */}
-          <FooterColumn title="Customer Support" links={supportLinks} />
-
-          {/* Company */}
-          <FooterColumn title="Company" links={companyLinks} />
-        </div>
-
-        {/* Newsletter / Trust Strip */}
-        <div className="flex flex-col gap-3 border-t border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-5 text-slate-400">
-            Shop with confidence. Quality products, reliable service.
-          </p>
-
-          <Link
-            href="/products"
-            className="group inline-flex w-fit items-center gap-2 text-xs font-semibold text-white transition-colors hover:text-slate-300"
-          >
-            Explore our collection
-            <ArrowUpRight
-              size={14}
-              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          {/* Link Columns — Compact 2-col on Mobile, 3-col on Tablet/Desktop */}
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-3 lg:gap-8">
+            <FooterColumn title={isBn ? "শপ" : "Shop"} links={shopLinks} />
+            <FooterColumn
+              title={isBn ? "কাস্টমার সাপোর্ট" : "Customer Support"}
+              links={supportLinks}
             />
-          </Link>
+            <div className="col-span-2 border-t border-white/10 pt-5 sm:col-span-1 sm:border-t-0 sm:pt-0">
+              <FooterColumn
+                title={isBn ? "কোম্পানি" : "Company"}
+                links={companyLinks}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Bottom Footer */}
-        <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-white/10 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {displayName}. All rights reserved.
+            © {new Date().getFullYear()} {displayName}.{" "}
+            {isBn ? "সর্বস্বত্ব সংরক্ষিত।" : "All rights reserved."}
           </p>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link
-              href="/about"
-              className="transition-colors hover:text-white"
-            >
-              About
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/about" className="transition-colors hover:text-white">
+              {isBn ? "আমাদের সম্পর্কে" : "About"}
             </Link>
 
             <Link
               href="/products"
               className="transition-colors hover:text-white"
             >
-              Shop
+              {isBn ? "শপ" : "Shop"}
             </Link>
 
             <Link
               href="/contact"
               className="group inline-flex items-center gap-1 transition-colors hover:text-white"
             >
-              Contact
+              {isBn ? "যোগাযোগ" : "Contact"}
               <ArrowUpRight
                 size={12}
                 className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -203,16 +188,16 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h3 className="text-sm font-bold tracking-wide text-white">
+      <h3 className="text-xs font-bold uppercase tracking-wider text-white sm:text-sm sm:normal-case sm:tracking-normal">
         {title}
       </h3>
 
-      <ul className="mt-5 space-y-4">
+      <ul className="mt-3.5 space-y-2.5 sm:mt-4 sm:space-y-3">
         {links.map((link) => (
           <li key={link.label}>
             <Link
               href={link.href}
-              className="group inline-flex items-center gap-1 text-sm text-slate-400 transition-colors duration-200 hover:text-white"
+              className="group inline-flex items-center gap-1 text-xs text-slate-400 transition-colors duration-200 hover:text-white sm:text-sm"
             >
               {link.label}
               <ArrowUpRight

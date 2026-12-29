@@ -20,13 +20,13 @@ export default function WhyChooseUs() {
       aria-label="Direct order assistance"
       className="w-full border-t border-slate-200/70 bg-white"
     >
-      <div className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 xl:px-10">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-slate-200/80 bg-[#FAF9F6] p-6 sm:p-8 lg:flex-row lg:items-center">
+      <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-slate-200/80 bg-[#FAF9F6] p-5 sm:p-7 lg:flex-row lg:items-center">
           <div className="max-w-xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A7B4F]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A7B4F]">
               {isBn ? "সরাসরি অর্ডার সাপোর্ট" : "Direct Order Help"}
             </p>
-            <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#09090B] sm:text-2xl">
+            <h2 className="mt-1 text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
               {isBn
                 ? "অর্ডার করতে সাহায্য লাগবে? সরাসরি কল বা WhatsApp করুন"
                 : "Need help ordering? Call or message us on WhatsApp"}
@@ -38,10 +38,10 @@ export default function WhyChooseUs() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:gap-3">
             <a
               href={`tel:${SUPPORT_PHONE.replace(/\s+/g, "")}`}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-[#09090B] transition hover:border-black hover:bg-black hover:text-white"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white sm:flex-none sm:px-5 sm:text-sm"
             >
               <PhoneCall className="h-4 w-4" />
               {isBn ? "কল করুন" : "Call Now"}
@@ -52,15 +52,15 @@ export default function WhyChooseUs() {
                 href={`https://wa.me/${cleanWa}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 sm:flex-none sm:px-5 sm:text-sm"
               >
                 <MessageCircle className="h-4 w-4" />
-                {isBn ? "WhatsApp-এ অর্ডার করুন" : "Order on WhatsApp"}
+                {isBn ? "WhatsApp অর্ডার" : "Order on WhatsApp"}
               </a>
             ) : (
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 sm:flex-none sm:px-5 sm:text-sm"
               >
                 <MessageCircle className="h-4 w-4" />
                 {isBn ? "যোগাযোগ করুন" : "Contact Us"}
