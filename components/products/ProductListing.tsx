@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import {
   ChevronDown,
@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
 import { getActiveFlashSalePricing } from "@/lib/flash-sale";
 import { trackSearch, trackViewItemList } from "@/lib/marketing/tracker";
 import { useLanguage } from "@/providers/LanguageProvider";
@@ -75,6 +76,7 @@ export default function ProductListing({
   const totalProducts = pagination?.total ?? products.length;
   const totalPages = pagination?.totalPages ?? 1;
   const router = useRouter();
+  const [isFiltering, startFilterTransition] = useTransition();
   const { locale } = useLanguage();
   const isBn = locale === "bn";
   const filterRef = useRef<HTMLDivElement>(null);
@@ -214,7 +216,9 @@ export default function ProductListing({
       const currentUrl = window.location.pathname + window.location.search;
 
       if (currentUrl !== nextUrl) {
-        router.push(nextUrl);
+        startFilterTransition(() => {
+          router.push(nextUrl);
+        });
       }
     }, 400);
 
@@ -243,7 +247,9 @@ export default function ProductListing({
     if (targetPage > 1) params.set("page", String(targetPage));
 
     const query = params.toString();
-    router.push(query ? `/products?${query}` : "/products");
+    startFilterTransition(() => {
+      router.push(query ? `/products?${query}` : "/products");
+    });
   };
 
   // =========================================
@@ -780,7 +786,9 @@ export default function ProductListing({
           PRODUCTS
       ===================================== */}
 
-      {sortedProducts.length === 0 ? (
+      {isFiltering ? (
+        <DeliveryTruckLoader compact />
+      ) : sortedProducts.length === 0 ? (
         <section
           className="
             flex

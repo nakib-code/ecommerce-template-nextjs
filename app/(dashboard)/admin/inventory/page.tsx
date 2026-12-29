@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -246,7 +248,13 @@ export default function AdminInventoryPage() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {lowStock.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="p-0">
+                    <DeliveryTruckLoader compact />
+                  </td>
+                </tr>
+              ) : lowStock.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-10 text-center">
                     <div className="flex flex-col items-center">
@@ -254,13 +262,9 @@ export default function AdminInventoryPage() {
                         <CheckCircle2 className="h-5 w-5" />
                       </div>
                       <p className="mt-2 text-sm font-semibold text-slate-700">
-                        {loading
-                          ? isBn
-                            ? "লোড হচ্ছে..."
-                            : "Loading..."
-                          : isBn
-                            ? "সব প্রোডাক্টের স্টক ঠিক আছে!"
-                            : "All products have healthy stock!"}
+                        {isBn
+                          ? "সব প্রোডাক্টের স্টক ঠিক আছে!"
+                          : "All products have healthy stock!"}
                       </p>
                     </div>
                   </td>

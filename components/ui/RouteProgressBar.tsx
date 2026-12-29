@@ -63,9 +63,9 @@ export default function RouteProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[2.5px] overflow-hidden bg-slate-200/60"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden bg-slate-200/60"
     >
-      <div className="animate-route-bar h-full w-1/2 bg-[#0F172A]" />
+      <div className="animate-route-bar h-full w-1/2 bg-gradient-to-r from-[#0F172A] via-[#F59E0B] to-[#0F172A]" />
     </div>
   );
 }

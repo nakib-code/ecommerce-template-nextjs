@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useCallback, useEffect, useState } from "react";
 import {
   PhoneCall,
@@ -158,7 +160,13 @@ export default function AdminAbandonedCheckoutsPage() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {records.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="p-0">
+                    <DeliveryTruckLoader compact />
+                  </td>
+                </tr>
+              ) : records.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-12 text-center">
                     <div className="flex flex-col items-center">
@@ -166,13 +174,9 @@ export default function AdminAbandonedCheckoutsPage() {
                         <PhoneMissed className="h-5 w-5" />
                       </div>
                       <p className="mt-2.5 text-sm font-semibold text-slate-800">
-                        {loading
-                          ? isBn
-                            ? "লোড হচ্ছে..."
-                            : "Loading..."
-                          : isBn
-                            ? "এখনো কোনো অসম্পূর্ণ অর্ডার জমা হয়নি।"
-                            : "No incomplete checkouts captured yet."}
+                        {isBn
+                          ? "এখনো কোনো অসম্পূর্ণ অর্ডার জমা হয়নি।"
+                          : "No incomplete checkouts captured yet."}
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
                         {isBn

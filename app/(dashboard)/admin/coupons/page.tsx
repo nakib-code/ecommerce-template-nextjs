@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useCallback, useEffect, useState } from "react";
 import { Plus, TicketPercent } from "lucide-react";
 import { toast } from "sonner";
@@ -285,7 +287,13 @@ export default function AdminCouponsPage() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {coupons.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="p-0">
+                    <DeliveryTruckLoader compact />
+                  </td>
+                </tr>
+              ) : coupons.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-10 text-center">
                     <div className="flex flex-col items-center">
@@ -293,13 +301,9 @@ export default function AdminCouponsPage() {
                         <TicketPercent className="h-5 w-5" />
                       </div>
                       <p className="mt-2 text-sm font-semibold text-slate-700">
-                        {loading
-                          ? isBn
-                            ? "লোড হচ্ছে..."
-                            : "Loading..."
-                          : isBn
-                            ? "এখনো কোনো কুপন তৈরি হয়নি।"
-                            : "No coupons created yet."}
+                        {isBn
+                          ? "এখনো কোনো কুপন তৈরি হয়নি।"
+                          : "No coupons created yet."}
                       </p>
                     </div>
                   </td>

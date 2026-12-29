@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Copy, ExternalLink, Plus, Rocket, Trash2 } from "lucide-react";
@@ -354,19 +356,17 @@ export default function AdminLandingPagesPage() {
         </div>
 
         <div className="divide-y">
-          {pages.length === 0 ? (
+          {loading ? (
+            <DeliveryTruckLoader compact />
+          ) : pages.length === 0 ? (
             <div className="flex flex-col items-center px-5 py-10 text-center">
               <div className="flex h-10 w-10 items-center justify-center rounded-md bg-fuchsia-50 text-fuchsia-600">
                 <Rocket className="h-5 w-5" />
               </div>
               <p className="mt-2 text-sm font-semibold text-slate-700">
-                {loading
-                  ? isBn
-                    ? "লোড হচ্ছে..."
-                    : "Loading..."
-                  : isBn
-                    ? "এখনো কোনো ল্যান্ডিং পেজ তৈরি হয়নি।"
-                    : "No landing pages yet. Create your first ad funnel above!"}
+                {isBn
+                  ? "এখনো কোনো ল্যান্ডিং পেজ তৈরি হয়নি।"
+                  : "No landing pages yet. Create your first ad funnel above!"}
               </p>
             </div>
           ) : (
