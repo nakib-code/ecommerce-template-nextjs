@@ -52,6 +52,10 @@ export default function CuratedComboGrid({ packages }: CuratedComboGridProps) {
         category: "Combo",
         stock: item.stock,
         images: item.image ? [{ url: item.image, publicId: "" }] : [],
+        ratings: 0,
+        soldCount: 0,
+        isFeatured: false,
+        isFlashSale: false,
       };
       return {
         product: productLike,
