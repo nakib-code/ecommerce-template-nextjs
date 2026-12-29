@@ -33,6 +33,7 @@ import {
 } from "@/lib/otp";
 import { normalizeProductPlacement } from "@/lib/product-placement";
 import { getCurrentUser } from "@/lib/auth";
+import BlockedPhone from "@/models/BlockedPhone";
 import { isStaffRole } from "@/lib/roles";
 import {
   OrderServiceError,
@@ -278,6 +279,17 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedPhone = normalizePhoneNumber(phone);
+
+    // Block blacklisted phone numbers
+    const blockedRecord = await BlockedPhone.findOne({
+      phone: normalizedPhone,
+    }).lean();
+    if (blockedRecord) {
+      return errorResponse(
+        "This phone number is restricted from placing online orders. Please contact support.",
+        403
+      );
+    }
 
     if (
       deliveryArea !== "INSIDE_DHAKA" &&

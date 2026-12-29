@@ -36,6 +36,7 @@ import {
   useUpdateOrderStatus,
 } from "@/hooks/useOrders";
 import { useLanguage } from "@/providers/LanguageProvider";
+import OrderFraudControls from "@/components/admin/OrderFraudControls";
 
 const statuses = [
   "Pending",
@@ -254,6 +255,7 @@ export default function AdminOrdersPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [repeatOnly, setRepeatOnly] = useState(false);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -335,7 +337,23 @@ export default function AdminOrdersPage() {
     );
   };
 
-  const filteredOrders = orders;
+  const phoneOrderCounts = orders.reduce<Record<string, number>>((acc, o) => {
+    const p = (o.shippingAddress?.phone || "").replace(/\D/g, "");
+    if (p) acc[p] = (acc[p] || 0) + 1;
+    return acc;
+  }, {});
+
+  const repeatOrderCount = orders.filter((o) => {
+    const p = (o.shippingAddress?.phone || "").replace(/\D/g, "");
+    return p ? (phoneOrderCounts[p] || 0) > 1 : false;
+  }).length;
+
+  const filteredOrders = repeatOnly
+    ? orders.filter((o) => {
+        const p = (o.shippingAddress?.phone || "").replace(/\D/g, "");
+        return p ? (phoneOrderCounts[p] || 0) > 1 : false;
+      })
+    : orders;
 
   const getOrderTotals = (order: Order) => {
     const deliveryCharge = Number(order.deliveryCharge ?? 0);
@@ -469,6 +487,37 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
+      {/* Repeat / Duplicate Order Smart Notification Banner */}
+      {repeatOrderCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:text-sm">
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+            <p className="font-semibold">
+              {isBn
+                ? `একই মোবাইল নম্বর থেকে একাধিক অর্ডার (${repeatOrderCount}টি) পাওয়া গেছে — কাস্টমারকে কল করে কনফার্ম করুন।`
+                : `${repeatOrderCount} repeat/duplicate orders detected from the same phone number — verify before shipping.`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRepeatOnly((prev) => !prev)}
+            className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-bold transition ${
+              repeatOnly
+                ? "bg-[#0F172A] text-white"
+                : "border border-amber-400 bg-white text-amber-900 hover:bg-amber-100"
+            }`}
+          >
+            {repeatOnly
+              ? isBn
+                ? "সব অর্ডার দেখুন"
+                : "Show All Orders"
+              : isBn
+                ? "শুধু রিপিট অর্ডার দেখুন"
+                : "Filter Repeat Orders"}
+          </button>
+        </div>
+      )}
+
       {/* Search and filters */}
       <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row">
         <div className="relative min-w-0 flex-1">
@@ -575,11 +624,26 @@ export default function AdminOrdersPage() {
                     </td>
 
                     <td className="px-5 py-4">
-                      <p className="max-w-48 truncate font-medium">
-                        {order.user?.name ||
-                          order.shippingAddress?.name ||
-                          "Guest Customer"}
-                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="max-w-44 truncate font-medium">
+                          {order.user?.name ||
+                            order.shippingAddress?.name ||
+                            "Guest Customer"}
+                        </p>
+                        {(() => {
+                          const p = (order.shippingAddress?.phone || "").replace(
+                            /\D/g,
+                            ""
+                          );
+                          const cnt = p ? phoneOrderCounts[p] || 0 : 0;
+                          if (cnt <= 1) return null;
+                          return (
+                            <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                              {isBn ? `রিপিট (${cnt}x)` : `Repeat (${cnt}x)`}
+                            </span>
+                          );
+                        })()}
+                      </div>
                       <p className="mt-0.5 max-w-48 truncate text-xs text-muted-foreground">
                         {order.shippingAddress?.phone ||
                           order.user?.email ||
@@ -587,6 +651,7 @@ export default function AdminOrdersPage() {
                           "Guest checkout"}
                       </p>
                       <PhoneRiskBadges badges={order.phoneRisk?.badges} />
+                      <OrderFraudControls phone={order.shippingAddress?.phone} />
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-muted-foreground">

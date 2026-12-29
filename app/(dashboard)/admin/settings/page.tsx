@@ -27,6 +27,7 @@ import {
 } from "@/lib/delivery";
 import { useLanguage } from "@/providers/LanguageProvider";
 import CourierSettingsCard from "@/components/admin/CourierSettingsCard";
+import CheckoutFraudSettingsCard from "@/components/admin/CheckoutFraudSettingsCard";
 
 interface WebsiteSettings {
   siteName: string;
@@ -780,6 +781,9 @@ export default function AdminSettingsPage() {
 
       {/* Zero-Code Courier Integration (Steadfast & Pathao) */}
       <CourierSettingsCard />
+
+      {/* Fraud Protection, Phone Blocklist & Optional Checkout Email */}
+      <CheckoutFraudSettingsCard />
     </div>
   );
 }

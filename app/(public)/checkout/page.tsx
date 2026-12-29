@@ -74,7 +74,21 @@ export default function CheckoutPage() {
     address: "",
     city: "",
     phone: "",
+    email: "",
   });
+
+  const [showCheckoutEmail, setShowCheckoutEmail] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/admin/settings/checkout")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && json.data?.showCheckoutEmail) {
+          setShowCheckoutEmail(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [deliveryArea, setDeliveryArea] =
     useState<DeliveryArea>("INSIDE_DHAKA");
@@ -657,6 +671,31 @@ export default function CheckoutPage() {
                     className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0F172A] outline-none transition focus:border-[#0F172A] focus:bg-white"
                   />
                 </div>
+
+                {showCheckoutEmail && (
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="email"
+                      className="mb-1.5 block text-xs font-bold text-slate-700 sm:text-sm"
+                    >
+                      {isBn
+                        ? "ইমেইল (অপশনাল — অর্ডার আপডেটের জন্য)"
+                        : "Email (Optional — for order updates)"}
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={shipping.email}
+                      onChange={handleInputChange}
+                      placeholder={
+                        isBn ? "example@email.com (না দিলেও চলবে)" : "you@example.com"
+                      }
+                      autoComplete="email"
+                      className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0F172A] outline-none transition focus:border-[#0F172A] focus:bg-white"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Divider */}
