@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAdmin } from "@/lib/auth-guards";
+import { requireStaff } from "@/lib/auth";
 import connectDB from "@/lib/db";
 import { normalizePhoneNumber } from "@/lib/order-validation";
 import BlockedPhone from "@/models/BlockedPhone";
 
 export async function GET() {
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth.response;
+    const auth = await requireStaff();
+    if (!auth.authorized) {
+      return NextResponse.json(
+        { success: false, message: auth.message },
+        { status: auth.status }
+      );
+    }
 
     await connectDB();
     const list = await BlockedPhone.find().sort({ createdAt: -1 }).lean();
@@ -33,8 +38,13 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth.response;
+    const auth = await requireStaff();
+    if (!auth.authorized) {
+      return NextResponse.json(
+        { success: false, message: auth.message },
+        { status: auth.status }
+      );
+    }
 
     const body = (await req.json()) as { phone?: string; reason?: string };
     const rawPhone = String(body.phone || "").trim();
@@ -57,7 +67,7 @@ export async function POST(req: NextRequest) {
           reason:
             String(body.reason || "").trim().slice(0, 200) ||
             "Fake / unreceived order",
-          blockedBy: auth.session?.user?.email || "admin",
+          blockedBy: auth.user?.email || "admin",
         },
       },
       { upsert: true, new: true }
@@ -83,8 +93,13 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth.response;
+    const auth = await requireStaff();
+    if (!auth.authorized) {
+      return NextResponse.json(
+        { success: false, message: auth.message },
+        { status: auth.status }
+      );
+    }
 
     const phone = req.nextUrl.searchParams.get("phone")?.trim() || "";
     const id = req.nextUrl.searchParams.get("id")?.trim() || "";

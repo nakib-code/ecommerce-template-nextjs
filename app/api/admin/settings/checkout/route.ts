@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAdmin } from "@/lib/auth-guards";
+import { requireStaff } from "@/lib/auth";
 import connectDB from "@/lib/db";
 import StoreSettings from "@/models/StoreSettings";
 
@@ -38,8 +38,13 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth.response;
+    const auth = await requireStaff();
+    if (!auth.authorized) {
+      return NextResponse.json(
+        { success: false, message: auth.message },
+        { status: auth.status }
+      );
+    }
 
     const body = (await req.json()) as {
       showCheckoutEmail?: boolean;

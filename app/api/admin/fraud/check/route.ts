@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAdmin } from "@/lib/auth-guards";
+import { requireStaff } from "@/lib/auth";
 import connectDB from "@/lib/db";
 import { checkPhoneFraudRisk } from "@/lib/fraud-check";
 import { normalizePhoneNumber } from "@/lib/order-validation";
@@ -8,8 +8,13 @@ import BlockedPhone from "@/models/BlockedPhone";
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth.response;
+    const auth = await requireStaff();
+    if (!auth.authorized) {
+      return NextResponse.json(
+        { success: false, message: auth.message },
+        { status: auth.status }
+      );
+    }
 
     const rawPhone = req.nextUrl.searchParams.get("phone")?.trim() || "";
     if (!rawPhone) {
