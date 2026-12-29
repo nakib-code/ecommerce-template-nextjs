@@ -101,6 +101,40 @@ export default function ProductVariantsEditor({
     onChange(variants.filter((_, i) => i !== index));
   };
 
+  const applyColorQuickAdd = (colorName: string) => {
+    // If there is a row with empty color, fill the first empty one; otherwise add a new row with this color
+    const emptyIdx = variants.findIndex((v) => !v.color.trim());
+    if (emptyIdx >= 0) {
+      updateRow(emptyIdx, { color: colorName });
+      return;
+    }
+    const idx = variants.length;
+    onChange([
+      ...variants,
+      {
+        sku: makeSku("", colorName, idx),
+        size: "",
+        color: colorName,
+        stock: defaultStock,
+      },
+    ]);
+  };
+
+  const QUICK_COLORS = [
+    { name: "Black", hex: "#0F172A" },
+    { name: "White", hex: "#FFFFFF" },
+    { name: "Navy", hex: "#1E3A8A" },
+    { name: "Red", hex: "#DC2626" },
+    { name: "Maroon", hex: "#7F1D1D" },
+    { name: "Green", hex: "#16A34A" },
+    { name: "Olive", hex: "#4D7C0F" },
+    { name: "Blue", hex: "#2563EB" },
+    { name: "Yellow", hex: "#EAB308" },
+    { name: "Pink", hex: "#EC4899" },
+    { name: "Gray", hex: "#64748B" },
+    { name: "Brown", hex: "#78350F" },
+  ];
+
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -182,6 +216,27 @@ export default function ProductVariantsEditor({
             >
               {isBn ? "ওজন (250g–1kg)" : "Weight (250g–1kg)"}
             </button>
+          </div>
+
+          {/* 1-Click Quick Color Swatches */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold text-slate-500">
+              {isBn ? "কুইক কালার:" : "Quick Colors:"}
+            </span>
+            {QUICK_COLORS.map((c) => (
+              <button
+                key={c.name}
+                type="button"
+                onClick={() => applyColorQuickAdd(c.name)}
+                className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#0F172A]"
+              >
+                <span
+                  className="h-3 w-3 rounded-full border border-slate-300"
+                  style={{ backgroundColor: c.hex }}
+                />
+                {c.name}
+              </button>
+            ))}
           </div>
 
           {/* Variant Rows */}
