@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import Link from "next/link";
 import {
   Boxes,
@@ -25,17 +27,7 @@ export default function AdminDashboard() {
   const { data, isLoading, isError, refetch, isFetching } = useDashboard();
 
   if (isLoading) {
-    return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-28 rounded-2xl bg-slate-200/70" />
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 rounded-2xl bg-slate-200/70" />
-          ))}
-        </div>
-        <div className="h-80 rounded-2xl bg-slate-200/70" />
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   if (isError || !data) {

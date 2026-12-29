@@ -1,6 +1,8 @@
 
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -404,23 +406,7 @@ export default function AdminOrdersPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <div className="h-8 w-40 animate-pulse rounded-lg bg-muted" />
-          <div className="h-4 w-64 animate-pulse rounded bg-muted" />
-        </div>
-
-        <div className="overflow-hidden rounded-2xl border">
-          {[1, 2, 3, 4, 5].map((item) => (
-            <div
-              key={item}
-              className="h-16 animate-pulse border-b bg-muted/30"
-            />
-          ))}
-        </div>
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   if (isError) {

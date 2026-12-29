@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
@@ -172,14 +174,7 @@ export default function AdminMarketingPage() {
   );
 
   if (loading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <div className="flex items-center gap-3 rounded-xl border bg-white px-5 py-4 text-sm font-medium text-slate-600 shadow-xs">
-          <Loader2 className="h-4 w-4 animate-spin text-black" />
-          Loading Marketing &amp; Analytics configuration...
-        </div>
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   if (loadError) {

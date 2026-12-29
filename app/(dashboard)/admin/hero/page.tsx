@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -340,11 +342,7 @@ export default function HeroListPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   if (loadError) {

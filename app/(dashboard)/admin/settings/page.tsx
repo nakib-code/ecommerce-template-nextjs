@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import {
   useEffect,
   useRef,
@@ -363,14 +365,7 @@ export default function AdminSettingsPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex min-h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin" />
-        <span className="ml-2 text-sm text-muted-foreground">
-          Loading settings...
-        </span>
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   if (loadError) {

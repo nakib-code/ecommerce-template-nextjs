@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useState } from "react";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
@@ -142,29 +144,8 @@ export default function AdminUsersPage() {
 
 
 
-  if(isLoading){
-
-    return (
-
-      <div className="
-        flex
-        h-96
-        items-center
-        justify-center
-      ">
-
-        <Loader2
-          className="
-            h-8
-            w-8
-            animate-spin
-          "
-        />
-
-      </div>
-
-    );
-
+  if (isLoading) {
+    return <DeliveryTruckLoader compact />;
   }
 
 

@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -154,14 +156,7 @@ export default function OrderDetailsPage() {
   }, [orderId, retryCount]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center gap-3 px-4">
-        <Loader2 className="h-6 w-6 animate-spin" />
-        <p className="text-sm text-muted-foreground">
-          Loading order details...
-        </p>
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   if (error || !order) {

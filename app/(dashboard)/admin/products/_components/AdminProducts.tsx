@@ -1,5 +1,7 @@
 "use client";
 
+import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Loader2, Plus, Search } from "lucide-react";
@@ -378,14 +380,7 @@ export default function AdminProducts() {
   // ========================================
 
   if (loading) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="flex items-center gap-2 text-sm text-slate-500">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          Loading products...
-        </div>
-      </div>
-    );
+    return <DeliveryTruckLoader compact />;
   }
 
   // ========================================
