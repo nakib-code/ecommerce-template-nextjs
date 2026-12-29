@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Geist_Mono, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 
@@ -13,23 +12,6 @@ import { getWebsiteSettings } from "@/service/settings/website-settings.service"
 import { getPublicMarketingConfig } from "@/service/marketing/marketing-settings.service";
 
 import { Toaster } from "sonner";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const hindSiliguri = Hind_Siliguri({
-  variable: "--font-hind-siliguri",
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const [{ siteName, faviconUrl }, marketingConfig] = await Promise.all([
@@ -83,10 +65,20 @@ export default async function RootLayout({
   const marketingConfig = await getPublicMarketingConfig();
 
   return (
-    <html
-      lang="en"
-      className={`${plusJakarta.variable} ${hindSiliguri.variable} ${geistMono.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        />
+      </head>
       <body className="bg-[#FAF9F6] font-sans text-[#09090B] antialiased">
         <AuthProvider>
           <QueryProvider>

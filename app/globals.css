@@ -43,6 +43,10 @@
 /* Existing theme variables: keep your current :root and .dark values here */
 
 :root {
+  --font-jakarta: "Plus Jakarta Sans";
+  --font-hind-siliguri: "Hind Siliguri";
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New";
+
   --container-max: 1600px;
 
   --page-gutter: clamp(16px, 3vw, 48px);
