@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist_Mono, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 
+import RouteProgressBar from "@/components/ui/RouteProgressBar";
 import QueryProvider from "@/providers/QueryProvider";
 import AuthProvider from "@/providers/AuthProvider";
 import LanguageProvider from "@/providers/LanguageProvider";
@@ -90,6 +92,9 @@ export default async function RootLayout({
           <QueryProvider>
             <LanguageProvider>
               <MarketingProvider initialConfig={marketingConfig}>
+                <Suspense fallback={null}>
+                  <RouteProgressBar />
+                </Suspense>
                 {children}
                 <Toaster richColors position="top-right" />
               </MarketingProvider>
