@@ -275,6 +275,48 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     }
 
     // ========================================
+    // Variants (Optional Size / Color / Weight)
+    // ========================================
+
+    const rawVariants = formData.get("variants")?.toString();
+    if (rawVariants !== undefined) {
+      try {
+        const arr = JSON.parse(rawVariants);
+        if (Array.isArray(arr)) {
+          const parsedVariants = arr
+            .filter((v) => v && typeof v === "object")
+            .map((v, idx) => ({
+              sku:
+                typeof v.sku === "string" && v.sku.trim()
+                  ? v.sku.trim().toUpperCase()
+                  : `VAR-${idx + 1}`,
+              ...(typeof v.size === "string" && v.size.trim()
+                ? { size: v.size.trim() }
+                : {}),
+              ...(typeof v.color === "string" && v.color.trim()
+                ? { color: v.color.trim() }
+                : {}),
+              ...(typeof v.price === "number" &&
+              Number.isFinite(v.price) &&
+              v.price > 0
+                ? { price: v.price }
+                : {}),
+              stock: Math.max(0, Math.trunc(Number(v.stock) || 0)),
+            }));
+          updateData.variants = parsedVariants;
+          if (parsedVariants.length > 0) {
+            updateData.stock = parsedVariants.reduce(
+              (sum, v) => sum + v.stock,
+              0
+            );
+          }
+        }
+      } catch {
+        // Ignore malformed variants JSON
+      }
+    }
+
+    // ========================================
     // Featured Product
     // ========================================
 

@@ -18,6 +18,9 @@ import {
   PRODUCT_PLACEMENTS,
 } from "@/lib/product-placement";
 import { useLanguage } from "@/providers/LanguageProvider";
+import ProductVariantsEditor, {
+  type VariantDraft,
+} from "@/components/admin/ProductVariantsEditor";
 import type { ProductPlacement } from "@/types";
 
 interface Category {
@@ -48,6 +51,7 @@ export default function CreateProductPage() {
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("");
   const [stock, setStock] = useState("");
+  const [variants, setVariants] = useState<VariantDraft[]>([]);
   const [placement, setPlacement] = useState<ProductPlacement>("main");
   const [comboPrice, setComboPrice] = useState("");
 
@@ -157,6 +161,9 @@ export default function CreateProductPage() {
       formData.append("price", price);
       formData.append("category", category);
       formData.append("stock", stock);
+      if (variants.length > 0) {
+        formData.append("variants", JSON.stringify(variants));
+      }
       formData.append("placement", placement);
 
       if (
@@ -427,6 +434,15 @@ export default function CreateProductPage() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* Optional Size / Color / Weight Variants */}
+          <div className="mt-4">
+            <ProductVariantsEditor
+              variants={variants}
+              onChange={setVariants}
+              defaultStock={Number(stock) || 10}
+            />
           </div>
 
           <button

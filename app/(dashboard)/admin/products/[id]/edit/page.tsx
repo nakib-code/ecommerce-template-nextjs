@@ -1,6 +1,9 @@
 "use client";
 
 import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
+import ProductVariantsEditor, {
+  type VariantDraft,
+} from "@/components/admin/ProductVariantsEditor";
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,6 +47,17 @@ function EditProductForm({ id, product }: EditProductFormProps) {
 
   const [images, setImages] = useState<File[]>([]);
   const [objectUrls, setObjectUrls] = useState<string[]>([]);
+  const [variants, setVariants] = useState<VariantDraft[]>(() =>
+    Array.isArray(product.variants)
+      ? product.variants.map((v, idx) => ({
+          sku: v.sku || `VAR-${idx + 1}`,
+          size: v.size || "",
+          color: v.color || "",
+          ...(typeof v.price === "number" ? { price: v.price } : {}),
+          stock: Number(v.stock) || 0,
+        }))
+      : []
+  );
 
   const existingImageUrls = (product.images ?? []).map(
     (img: IProductImage) => img.url
@@ -135,6 +149,7 @@ function EditProductForm({ id, product }: EditProductFormProps) {
     formData.append("category", category);
     formData.append("price", String(price));
     formData.append("stock", String(stock));
+    formData.append("variants", JSON.stringify(variants));
     formData.append("placement", form.placement);
     formData.append(
       "comboPrice",
@@ -356,6 +371,13 @@ function EditProductForm({ id, product }: EditProductFormProps) {
           />
         </div>
       </div>
+
+      {/* Optional Size / Color / Weight Variants */}
+      <ProductVariantsEditor
+        variants={variants}
+        onChange={setVariants}
+        defaultStock={Number(form.stock) || 10}
+      />
 
       <button
         type="submit"

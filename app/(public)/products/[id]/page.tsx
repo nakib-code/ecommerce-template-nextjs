@@ -119,6 +119,16 @@ const serializedProduct = {
 
   stock: Number(product.stock),
 
+  variants: Array.isArray(product.variants)
+    ? product.variants.map((v) => ({
+        sku: v.sku,
+        ...(v.size ? { size: v.size } : {}),
+        ...(v.color ? { color: v.color } : {}),
+        ...(typeof v.price === "number" ? { price: v.price } : {}),
+        stock: Number(v.stock ?? 0),
+      }))
+    : [],
+
   placement: normalizeProductPlacement(product.placement),
 
   comboPrice:

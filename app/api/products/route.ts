@@ -624,13 +624,58 @@ export async function POST(req: NextRequest) {
 
     let product;
 
+    // Parse optional variants JSON
+    let parsedVariants: Array<{
+      sku: string;
+      size?: string;
+      color?: string;
+      price?: number;
+      stock: number;
+    }> = [];
+    const rawVariants = formData.get("variants")?.toString();
+    if (rawVariants) {
+      try {
+        const arr = JSON.parse(rawVariants);
+        if (Array.isArray(arr)) {
+          parsedVariants = arr
+            .filter((v) => v && typeof v === "object")
+            .map((v, idx) => ({
+              sku:
+                typeof v.sku === "string" && v.sku.trim()
+                  ? v.sku.trim().toUpperCase()
+                  : `VAR-${idx + 1}`,
+              ...(typeof v.size === "string" && v.size.trim()
+                ? { size: v.size.trim() }
+                : {}),
+              ...(typeof v.color === "string" && v.color.trim()
+                ? { color: v.color.trim() }
+                : {}),
+              ...(typeof v.price === "number" &&
+              Number.isFinite(v.price) &&
+              v.price > 0
+                ? { price: v.price }
+                : {}),
+              stock: Math.max(0, Math.trunc(Number(v.stock) || 0)),
+            }));
+        }
+      } catch {
+        // Ignore malformed variants JSON
+      }
+    }
+
+    const effectiveStock =
+      parsedVariants.length > 0
+        ? parsedVariants.reduce((sum, v) => sum + v.stock, 0)
+        : stock;
+
     try {
       product = await Product.create({
         title,
         description,
         price,
         category,
-        stock,
+        stock: effectiveStock,
+        ...(parsedVariants.length > 0 ? { variants: parsedVariants } : {}),
         placement,
         ...(comboPrice !== undefined ? { comboPrice } : {}),
         images,
