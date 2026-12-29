@@ -1,26 +1,32 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  ImagePlus,
+  Loader2,
+  Package,
+  Save,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
+
 import DeliveryTruckLoader from "@/components/ui/DeliveryTruckLoader";
 import ProductVariantsEditor, {
   type VariantDraft,
 } from "@/components/admin/ProductVariantsEditor";
-
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-
-import { useCategories } from "@/hooks/useCategories";
 import { useSingleProduct, useUpdateProduct } from "@/hooks/useProducts";
+import { useCategories } from "@/hooks/useCategories";
 import {
   normalizeProductPlacement,
-  PRODUCT_PLACEMENT_LABELS,
-  PRODUCT_PLACEMENTS,
+  type ProductPlacement,
 } from "@/lib/product-placement";
-import type { IProduct, IProductImage, ProductPlacement } from "@/types";
+import { useLanguage } from "@/providers/LanguageProvider";
+import type { IProduct, IProductImage } from "@/types";
 
 const MAX_IMAGES = 5;
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 interface EditProductFormProps {
   id: string;
@@ -29,6 +35,8 @@ interface EditProductFormProps {
 
 function EditProductForm({ id, product }: EditProductFormProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const updateProduct = useUpdateProduct();
   const { data: categories = [] } = useCategories();
 
@@ -82,31 +90,26 @@ function EditProductForm({ id, product }: EditProductFormProps) {
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
 
-    const files = Array.from(e.target.files);
-
+    const selected = files.slice(0, MAX_IMAGES);
     if (files.length > MAX_IMAGES) {
-      toast.error(`Maximum ${MAX_IMAGES} images are allowed.`);
-      return;
+      toast.info(
+        isBn
+          ? `সর্বোচ্চ ${MAX_IMAGES}টি ছবি দেওয়া যাবে।`
+          : `You can upload up to ${MAX_IMAGES} images.`
+      );
     }
 
-    for (const file of files) {
-      if (!file.type.startsWith("image/")) {
-        toast.error(`${file.name} is not a valid image.`);
-        return;
-      }
+    const nextUrls = selected.map((file) => URL.createObjectURL(file));
+    setImages(selected);
+    setObjectUrls(nextUrls);
+  };
 
-      if (file.size > MAX_FILE_SIZE) {
-        toast.error(`${file.name} exceeds the 5MB limit.`);
-        return;
-      }
-    }
-
-    objectUrls.forEach((url) => URL.revokeObjectURL(url));
-
-    setImages(files);
-    setObjectUrls(files.map((file) => URL.createObjectURL(file)));
+  const handleClearNewImages = () => {
+    setImages([]);
+    setObjectUrls([]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -118,28 +121,20 @@ function EditProductForm({ id, product }: EditProductFormProps) {
     const price = Number(form.price);
     const stock = Number(form.stock);
 
-    if (!title || title.length > 150) {
-      toast.error("Please enter a valid product title (max 150 characters).");
-      return;
-    }
-
-    if (!description) {
-      toast.error("Please provide a product description.");
-      return;
-    }
-
-    if (!category) {
-      toast.error("Please select a category.");
+    if (!title || !description || !category) {
+      toast.error(
+        isBn ? "সব প্রয়োজনীয় তথ্য পূরণ করুন।" : "Please fill in all required fields."
+      );
       return;
     }
 
     if (!Number.isFinite(price) || price <= 0) {
-      toast.error("Please enter a valid price greater than 0.");
+      toast.error(isBn ? "সঠিক দাম দিন।" : "Please enter a valid price.");
       return;
     }
 
     if (!Number.isInteger(stock) || stock < 0) {
-      toast.error("Please enter a valid non-negative integer stock quantity.");
+      toast.error(isBn ? "সঠিক স্টক সংখ্যা দিন।" : "Please enter a valid stock.");
       return;
     }
 
@@ -151,10 +146,12 @@ function EditProductForm({ id, product }: EditProductFormProps) {
     formData.append("stock", String(stock));
     formData.append("variants", JSON.stringify(variants));
     formData.append("placement", form.placement);
-    formData.append(
-      "comboPrice",
-      form.placement === "main" ? "" : form.comboPrice.trim()
-    );
+
+    if (form.placement === "combo" || form.placement === "both") {
+      formData.append("comboPrice", form.comboPrice.trim());
+    } else {
+      formData.append("comboPrice", "");
+    }
 
     images.forEach((image) => {
       formData.append("images", image);
@@ -164,236 +161,311 @@ function EditProductForm({ id, product }: EditProductFormProps) {
       { id, formData },
       {
         onSuccess: () => {
+          toast.success(
+            isBn ? "প্রোডাক্ট আপডেট হয়েছে!" : "Product updated successfully!"
+          );
           router.push("/admin/products");
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : isBn
+                ? "আপডেট করা যায়নি"
+                : "Failed to update product"
+          );
         },
       }
     );
   };
 
-  const categoryNames = Array.from(
-    new Set([
-      ...categories.map((cat) => cat.name),
-      ...(form.category ? [form.category] : []),
-    ])
-  );
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-5 rounded-2xl border bg-white p-6"
-    >
-      {/* Images */}
-      <div className="space-y-3">
-        <label htmlFor="product-images" className="block text-sm font-medium">
-          Product Images (optional replacement, max {MAX_IMAGES})
-        </label>
+    <div className="space-y-5">
+      {/* Dark Navy Header Banner (Matches Create Product) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0F172A] p-5 text-white">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-indigo-600 text-white">
+            <Package className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              {isBn ? "প্রোডাক্ট এডিট করুন" : "Edit Product"}
+            </h1>
+            <p className="text-xs text-slate-300 sm:text-sm">
+              {isBn
+                ? "প্রোডাক্টের তথ্য, দাম, স্টক, ভ্যারিয়েন্ট ও ছবি আপডেট করুন।"
+                : "Update product details, pricing, stock, variants, and images."}
+            </p>
+          </div>
+        </div>
 
-        {previewImages.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {previewImages.map((image, index) => (
-              <div
-                key={`${image}-${index}`}
-                className="h-20 overflow-hidden rounded-xl border bg-slate-50"
+        <Link
+          href="/admin/products"
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {isBn ? "সব প্রোডাক্ট" : "Back to Products"}
+        </Link>
+      </div>
+
+      {/* 2-Column Modern Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="grid gap-5 lg:grid-cols-12 lg:items-start"
+      >
+        {/* LEFT: Details + Pricing + Placement + Variants */}
+        <div className="space-y-5 rounded-lg border border-slate-200 bg-white p-5 lg:col-span-7 xl:col-span-8">
+          <div className="space-y-4">
+            <div>
+              <label
+                htmlFor="title"
+                className="mb-1.5 block text-xs font-bold text-slate-700"
               >
-                <img
-                  src={image}
-                  alt={`Product preview ${index + 1}`}
-                  className="h-full w-full object-cover"
+                {isBn ? "প্রোডাক্টের নাম *" : "Product Title *"}
+              </label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                value={form.title}
+                onChange={handleChange}
+                required
+                disabled={updateProduct.isPending}
+                className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none transition focus:border-[#0F172A] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="description"
+                className="mb-1.5 block text-xs font-bold text-slate-700"
+              >
+                {isBn ? "বিস্তারিত বিবরণ *" : "Description *"}
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                rows={4}
+                value={form.description}
+                onChange={handleChange}
+                required
+                disabled={updateProduct.isPending}
+                className="w-full rounded-md border border-slate-200 bg-slate-50/70 p-3 text-sm outline-none transition focus:border-[#0F172A] focus:bg-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="category"
+                  className="mb-1.5 block text-xs font-bold text-slate-700"
+                >
+                  {isBn ? "ক্যাটাগরি *" : "Category *"}
+                </label>
+                <select
+                  id="category"
+                  name="category"
+                  value={form.category}
+                  onChange={handleChange}
+                  required
+                  disabled={updateProduct.isPending}
+                  className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
+                >
+                  <option value="">
+                    {isBn ? "ক্যাটাগরি বেছে নিন" : "Select category"}
+                  </option>
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat.name}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="price"
+                  className="mb-1.5 block text-xs font-bold text-slate-700"
+                >
+                  {isBn ? "বিক্রয় মূল্য (৳) *" : "Price (BDT) *"}
+                </label>
+                <input
+                  id="price"
+                  name="price"
+                  type="number"
+                  min="1"
+                  step="any"
+                  value={form.price}
+                  onChange={handleChange}
+                  required
+                  disabled={updateProduct.isPending}
+                  className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
                 />
               </div>
-            ))}
+
+              <div>
+                <label
+                  htmlFor="stock"
+                  className="mb-1.5 block text-xs font-bold text-slate-700"
+                >
+                  {isBn ? "স্টক সংখ্যা *" : "Stock Quantity *"}
+                </label>
+                <input
+                  id="stock"
+                  name="stock"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={form.stock}
+                  onChange={handleChange}
+                  required
+                  disabled={updateProduct.isPending}
+                  className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            {/* Placement + Optional Combo Price */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="placement"
+                  className="mb-1.5 block text-xs font-bold text-slate-700"
+                >
+                  {isBn ? "কোথায় দেখাবে?" : "Store Placement"}
+                </label>
+                <select
+                  id="placement"
+                  name="placement"
+                  value={form.placement}
+                  onChange={handleChange}
+                  disabled={updateProduct.isPending}
+                  className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
+                >
+                  <option value="main">
+                    {isBn ? "শুধু মেইন স্টোর" : "Main Store Only"}
+                  </option>
+                  <option value="combo">
+                    {isBn ? "শুধু কম্বো অফার" : "Combo Builder Only"}
+                  </option>
+                  <option value="both">
+                    {isBn ? "মেইন স্টোর + কম্বো উভয়ে" : "Both Main & Combo"}
+                  </option>
+                </select>
+              </div>
+
+              {(form.placement === "combo" || form.placement === "both") && (
+                <div>
+                  <label
+                    htmlFor="comboPrice"
+                    className="mb-1.5 block text-xs font-bold text-slate-700"
+                  >
+                    {isBn ? "কম্বো স্পেশাল দাম (৳)" : "Combo Price (BDT)"}
+                  </label>
+                  <input
+                    id="comboPrice"
+                    name="comboPrice"
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={form.comboPrice}
+                    onChange={handleChange}
+                    placeholder={isBn ? "অপশনাল" : "Optional"}
+                    disabled={updateProduct.isPending}
+                    className="h-10 w-full rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm outline-none focus:border-[#0F172A] focus:bg-white"
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        )}
 
-        <input
-          id="product-images"
-          type="file"
-          multiple
-          accept="image/*"
-          onChange={handleImageChange}
-          disabled={updateProduct.isPending}
-          className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-slate-200"
-        />
-      </div>
-
-      {/* Title */}
-      <div className="space-y-1.5">
-        <label htmlFor="title" className="block text-sm font-medium">
-          Product Title
-        </label>
-        <input
-          id="title"
-          name="title"
-          type="text"
-          value={form.title}
-          onChange={handleChange}
-          placeholder="Product title"
-          maxLength={150}
-          required
-          disabled={updateProduct.isPending}
-          className="w-full rounded-xl border p-3 text-sm"
-        />
-      </div>
-
-      {/* Description */}
-      <div className="space-y-1.5">
-        <label htmlFor="description" className="block text-sm font-medium">
-          Description
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-          placeholder="Description"
-          rows={5}
-          required
-          disabled={updateProduct.isPending}
-          className="w-full rounded-xl border p-3 text-sm"
-        />
-      </div>
-
-      {/* Category */}
-      <div className="space-y-1.5">
-        <label htmlFor="category" className="block text-sm font-medium">
-          Category
-        </label>
-        <select
-          id="category"
-          name="category"
-          value={form.category}
-          onChange={handleChange}
-          required
-          disabled={updateProduct.isPending}
-          className="w-full rounded-xl border bg-white p-3 text-sm"
-        >
-          <option value="" disabled>
-            Select a category
-          </option>
-          {categoryNames.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Placement */}
-      <div className="space-y-1.5">
-        <label htmlFor="placement" className="block text-sm font-medium">
-          Product Placement
-        </label>
-        <select
-          id="placement"
-          name="placement"
-          value={form.placement}
-          onChange={handleChange}
-          required
-          disabled={updateProduct.isPending}
-          className="w-full rounded-xl border bg-white p-3 text-sm"
-        >
-          {PRODUCT_PLACEMENTS.map((option) => (
-            <option key={option} value={option}>
-              {PRODUCT_PLACEMENT_LABELS[option]}
-            </option>
-          ))}
-        </select>
-        <p className="text-xs text-slate-500">
-          Choose whether this product appears in the main store, only on /combo,
-          or both.
-        </p>
-      </div>
-
-      {/* Optional Combo Price */}
-      {(form.placement === "combo" || form.placement === "both") && (
-        <div className="space-y-1.5">
-          <label htmlFor="comboPrice" className="block text-sm font-medium">
-            Combo Price (৳){" "}
-            <span className="font-normal text-slate-400">(optional)</span>
-          </label>
-          <input
-            id="comboPrice"
-            name="comboPrice"
-            type="number"
-            min="0"
-            step="any"
-            value={form.comboPrice}
-            onChange={handleChange}
-            placeholder="Leave empty to use regular/flash price"
-            disabled={updateProduct.isPending}
-            className="w-full rounded-xl border p-3 text-sm"
-          />
-          <p className="text-xs text-slate-500">
-            Applied when purchased inside a locked 3+ item combo bundle (if
-            lower than active price). Clear this field to remove the combo
-            price.
-          </p>
-        </div>
-      )}
-
-      {/* Price & Stock */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="price" className="block text-sm font-medium">
-            Price (৳)
-          </label>
-          <input
-            id="price"
-            name="price"
-            type="number"
-            min="0.01"
-            step="any"
-            value={form.price}
-            onChange={handleChange}
-            placeholder="Price"
-            required
-            disabled={updateProduct.isPending}
-            className="w-full rounded-xl border p-3 text-sm"
+          {/* Optional Size / Color / Weight Variants */}
+          <ProductVariantsEditor
+            variants={variants}
+            onChange={setVariants}
+            defaultStock={Number(form.stock) || 10}
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="stock" className="block text-sm font-medium">
-            Stock Quantity
+        {/* RIGHT: Images + Save Button */}
+        <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 lg:col-span-5 xl:col-span-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-[#0F172A]">
+              {isBn ? "প্রোডাক্টের ছবি" : "Product Images"}
+            </h2>
+            {images.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearNewImages}
+                className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {isBn ? "নতুন ছবি বাতিল" : "Reset"}
+              </button>
+            )}
+          </div>
+
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-6 text-center transition hover:border-[#0F172A]">
+            <ImagePlus className="h-6 w-6 text-slate-500" />
+            <span className="mt-2 text-xs font-bold text-[#0F172A]">
+              {isBn
+                ? "নতুন ছবি বদলাতে ক্লিক করুন (সর্বোচ্চ ৫টি)"
+                : "Click to replace images (max 5)"}
+            </span>
+            <span className="mt-0.5 text-[11px] text-slate-500">
+              {isBn
+                ? "নতুন ছবি না দিলে আগের ছবিই থাকবে"
+                : "Leave empty to keep current images"}
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageChange}
+              disabled={updateProduct.isPending}
+              className="hidden"
+            />
           </label>
-          <input
-            id="stock"
-            name="stock"
-            type="number"
-            min="0"
-            step="1"
-            value={form.stock}
-            onChange={handleChange}
-            placeholder="Stock"
-            required
+
+          {previewImages.length > 0 && (
+            <div className="grid grid-cols-3 gap-2.5">
+              {previewImages.map((src, idx) => (
+                <div
+                  key={`${src}-${idx}`}
+                  className="relative aspect-square overflow-hidden rounded-md border border-slate-200 bg-slate-50"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={src}
+                    alt={`Product ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="submit"
             disabled={updateProduct.isPending}
-            className="w-full rounded-xl border p-3 text-sm"
-          />
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#0F172A] text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+          >
+            {updateProduct.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            {updateProduct.isPending
+              ? isBn
+                ? "আপডেট হচ্ছে..."
+                : "Updating..."
+              : isBn
+                ? "পরিবর্তন সেভ করুন"
+                : "Save Changes"}
+          </button>
         </div>
-      </div>
-
-      {/* Optional Size / Color / Weight Variants */}
-      <ProductVariantsEditor
-        variants={variants}
-        onChange={setVariants}
-        defaultStock={Number(form.stock) || 10}
-      />
-
-      <button
-        type="submit"
-        disabled={updateProduct.isPending}
-        className="flex items-center justify-center gap-2 rounded-xl bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
-      >
-        {updateProduct.isPending ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Updating...
-          </>
-        ) : (
-          "Update Product"
-        )}
-      </button>
-    </form>
+      </form>
+    </div>
   );
 }
 
@@ -409,18 +481,12 @@ export default function EditProductPage() {
 
   if (isError || !product) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
         Failed to load product details. Please verify the product ID and try
         again.
       </div>
     );
   }
 
-  return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-bold">Edit Product</h1>
-
-      <EditProductForm key={product._id || id} id={id} product={product} />
-    </div>
-  );
+  return <EditProductForm id={id} product={product} />;
 }

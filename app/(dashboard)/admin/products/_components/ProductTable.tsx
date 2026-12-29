@@ -1,17 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 import {
   Edit,
   Loader2,
   Package,
+  SlidersHorizontal,
   Star,
   Trash2,
   Zap,
 } from "lucide-react";
 
+import QuickVariantModal from "@/components/admin/QuickVariantModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBDT } from "@/lib/currency";
@@ -20,7 +24,8 @@ import {
   normalizeProductPlacement,
   PRODUCT_PLACEMENT_SHORT_LABELS,
 } from "@/lib/product-placement";
-import type { ProductPlacement } from "@/types";
+import { useLanguage } from "@/providers/LanguageProvider";
+import type { IProduct, ProductPlacement } from "@/types";
 
 interface ProductImage {
   url: string;
@@ -109,6 +114,11 @@ export default function ProductTable({
   onFeaturedToggle,
   onFlashSale,
 }: ProductTableProps) {
+  const router = useRouter();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
+  const [variantProduct, setVariantProduct] = useState<Product | null>(null);
+
   if (products.length === 0) {
     return (
       <div className="rounded-xl border bg-white px-5 py-16 text-center text-slate-500">
@@ -365,6 +375,18 @@ export default function ProductTable({
                           : "Flash"}
                       </Button>
 
+                      {/* 1-Click Quick Variants */}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setVariantProduct(product)}
+                        title={isBn ? "সাইজ/কালার ভ্যারিয়েন্ট" : "Manage Variants"}
+                      >
+                        <SlidersHorizontal className="mr-1 h-3.5 w-3.5 text-amber-600" />
+                        {isBn ? "ভ্যারিয়েন্ট" : "Variants"}
+                      </Button>
+
                       {/* Edit */}
 
                       <Button
@@ -408,6 +430,14 @@ export default function ProductTable({
           </tbody>
         </table>
       </div>
+
+      {variantProduct && (
+        <QuickVariantModal
+          product={variantProduct as unknown as IProduct}
+          onClose={() => setVariantProduct(null)}
+          onSaved={() => router.refresh()}
+        />
+      )}
     </div>
   );
 }
