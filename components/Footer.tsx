@@ -17,6 +17,10 @@ interface FooterProps {
   logoUrl?: string;
   categories?: FooterCategory[];
   hasCombo?: boolean;
+  contactPhone?: string;
+  contactEmail?: string;
+  addressEn?: string;
+  addressBn?: string;
 }
 
 export default function Footer({
@@ -24,6 +28,10 @@ export default function Footer({
   logoUrl = "",
   categories = [],
   hasCombo = true,
+  contactPhone = "+880 1856-682104",
+  contactEmail = "support@nakivo.com",
+  addressEn = "Dhaka, Bangladesh",
+  addressBn = "ঢাকা, বাংলাদেশ",
 }: FooterProps) {
   const { locale } = useLanguage();
   const isBn = locale === "bn";
@@ -98,30 +106,30 @@ export default function Footer({
             {/* Contact Information */}
             <div className="mt-4 space-y-2.5 sm:mt-5 sm:space-y-3">
               <a
-                href="mailto:support@nakivo.com"
+                href={`mailto:${contactEmail}`}
                 className="group flex w-fit items-center gap-2.5 text-xs text-slate-400 transition-colors hover:text-white sm:text-sm"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 transition-colors group-hover:bg-white group-hover:text-[#0F172A]">
                   <Mail size={14} />
                 </span>
-                support@nakivo.com
+                {contactEmail}
               </a>
 
               <a
-                href="tel:+8801856682104"
+                href={`tel:${contactPhone.replace(/\s+/g, "")}`}
                 className="group flex w-fit items-center gap-2.5 text-xs text-slate-400 transition-colors hover:text-white sm:text-sm"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 transition-colors group-hover:bg-white group-hover:text-[#0F172A]">
                   <Phone size={14} />
                 </span>
-                +880 1856-682104
+                {contactPhone}
               </a>
 
               <div className="flex items-center gap-2.5 text-xs text-slate-400 sm:text-sm">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5">
                   <MapPin size={14} />
                 </span>
-                {isBn ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}
+                {isBn ? addressBn : addressEn}
               </div>
             </div>
           </div>

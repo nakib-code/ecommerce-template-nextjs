@@ -10,10 +10,15 @@ const SUPPORT_PHONE =
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || SUPPORT_PHONE;
 
-export default function WhyChooseUs() {
+interface WhyChooseUsProps {
+  supportPhone?: string;
+}
+
+export default function WhyChooseUs({ supportPhone }: WhyChooseUsProps) {
   const { locale } = useLanguage();
   const isBn = locale === "bn";
-  const cleanWa = WHATSAPP_NUMBER.replace(/[^\d]/g, "");
+  const resolvedPhone = supportPhone?.trim() || SUPPORT_PHONE;
+  const cleanWa = (supportPhone?.trim() || WHATSAPP_NUMBER).replace(/[^\d]/g, "");
 
   return (
     <section
@@ -40,7 +45,7 @@ export default function WhyChooseUs() {
 
           <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:gap-3">
             <a
-              href={`tel:${SUPPORT_PHONE.replace(/\s+/g, "")}`}
+              href={`tel:${resolvedPhone.replace(/\s+/g, "")}`}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white sm:flex-none sm:px-5 sm:text-sm"
             >
               <PhoneCall className="h-4 w-4" />

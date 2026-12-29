@@ -8,6 +8,7 @@ import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import AuthHeader from "./AuthHeader";
 import GoogleButton from "./GoogleButton";
+import { useLanguage } from "@/providers/LanguageProvider";
 
 function getSafeCallbackUrl(rawCallbackUrl: string | null): string {
   if (!rawCallbackUrl) {
@@ -47,6 +48,8 @@ function getAuthErrorMessage(errorParam: string | null): string | null {
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
 
   const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
   const urlError = getAuthErrorMessage(searchParams.get("error"));
@@ -91,23 +94,27 @@ export default function LoginForm() {
       <div className="mb-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-black"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition hover:text-[#0F172A]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Store
+          {isBn ? "স্টোরে ফিরে যান" : "Back to Store"}
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-background p-6 shadow-sm sm:p-8">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
         <AuthHeader
-          title="Welcome Back"
-          subtitle="Sign in with email or Google to manage orders and profile"
+          title={isBn ? "স্বাগতম" : "Welcome Back"}
+          subtitle={
+            isBn
+              ? "অর্ডার ও অ্যাকাউন্ট ম্যানেজ করতে ইমেইল অথবা Google দিয়ে লগইন করুন"
+              : "Sign in with email or Google to manage orders and profile"
+          }
         />
 
         {activeError && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 sm:text-sm"
           >
             {activeError}
           </div>
@@ -118,9 +125,9 @@ export default function LoginForm() {
           <div>
             <label
               htmlFor="login-email"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600"
             >
-              Email Address
+              {isBn ? "ইমেইল অ্যাড্রেস" : "Email Address"}
             </label>
             <input
               id="login-email"
@@ -130,16 +137,16 @@ export default function LoginForm() {
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-black"
+              className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 text-sm outline-none transition focus:border-[#0F172A] focus:bg-white"
             />
           </div>
 
           <div>
             <label
               htmlFor="login-password"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-600"
             >
-              Password
+              {isBn ? "পাসওয়ার্ড" : "Password"}
             </label>
             <div className="relative">
               <input
@@ -150,7 +157,7 @@ export default function LoginForm() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 pr-10 text-sm outline-none transition focus:border-black"
+                className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 pr-10 text-sm outline-none transition focus:border-[#0F172A] focus:bg-white"
               />
               <button
                 type="button"
@@ -170,32 +177,53 @@ export default function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? "Signing in..." : "Sign In"}
+            {loading
+              ? isBn
+                ? "লগইন হচ্ছে..."
+                : "Signing in..."
+              : isBn
+                ? "লগইন করুন"
+                : "Sign In"}
           </button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <div className="h-px flex-1 bg-slate-200" />
-          <span className="text-xs font-medium uppercase text-slate-400">
-            Or continue with
+          <span className="text-xs font-semibold uppercase text-slate-400">
+            {isBn ? "অথবা" : "Or continue with"}
           </span>
           <div className="h-px flex-1 bg-slate-200" />
         </div>
 
         <GoogleButton callbackUrl={callbackUrl} />
 
-        <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
-          No account is required to place an order — you can{" "}
-          <Link
-            href="/checkout"
-            className="font-semibold text-foreground underline-offset-4 hover:underline"
-          >
-            checkout as a guest
-          </Link>{" "}
-          anytime.
+        <p className="mt-6 text-center text-xs leading-5 text-slate-500">
+          {isBn ? (
+            <>
+              অর্ডার করতে কোনো অ্যাকাউন্ট লাগে না — সরাসরি{" "}
+              <Link
+                href="/checkout"
+                className="font-bold text-[#0F172A] underline-offset-4 hover:underline"
+              >
+                গেস্ট চেকআউট করুন
+              </Link>
+              ।
+            </>
+          ) : (
+            <>
+              No account is required to place an order — you can{" "}
+              <Link
+                href="/checkout"
+                className="font-bold text-[#0F172A] underline-offset-4 hover:underline"
+              >
+                checkout as a guest
+              </Link>{" "}
+              anytime.
+            </>
+          )}
         </p>
       </div>
     </div>

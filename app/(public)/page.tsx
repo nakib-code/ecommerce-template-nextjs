@@ -7,6 +7,7 @@ import ProductShowcaseTabs from "@/components/home/ProductShowcaseTabs";
 import PromoBanner from "@/components/home/PromoBanner";
 import TrustStrip from "@/components/home/TrustStrip";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
+import { getAboutPageContent } from "@/lib/about-settings";
 import connectDB from "@/lib/db";
 import StoreSettings from "@/models/StoreSettings";
 import { getComboProducts, getProducts } from "@/service/product.service";
@@ -27,8 +28,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [banners, featuredProducts, flashSaleProducts, comboProducts, heroTemplate] =
-    await Promise.all([
+  const [
+    banners,
+    featuredProducts,
+    flashSaleProducts,
+    comboProducts,
+    heroTemplate,
+    storeInfo,
+  ] = await Promise.all([
       getActiveHeroBanners(),
       getProducts({
         limit: 8,
@@ -50,6 +57,7 @@ export default async function HomePage() {
           (doc) => (doc?.heroTemplate as HeroTemplateType) || "carousel"
         )
         .catch(() => "carousel" as HeroTemplateType),
+      getAboutPageContent(),
     ]);
 
   const hasCombo = comboProducts.length > 0;
@@ -69,7 +77,7 @@ export default async function HomePage() {
       </div>
 
       <TrustStrip />
-      <WhyChooseUs />
+      <WhyChooseUs supportPhone={storeInfo.phone} />
     </div>
   );
 }

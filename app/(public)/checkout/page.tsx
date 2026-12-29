@@ -427,8 +427,10 @@ export default function CheckoutPage() {
       paymentMethod: "COD",
       idempotencyKey: idempotencyKeyRef.current,
       ...(website ? { website } : {}),
-      ...(verificationEmail.trim()
-        ? { email: verificationEmail.trim().toLowerCase() }
+      ...(verificationEmail.trim() || shipping.email.trim()
+        ? {
+            email: (verificationEmail.trim() || shipping.email.trim()).toLowerCase(),
+          }
         : {}),
       ...(requiresEmailOtp && otpCode.trim()
         ? { otpCode: otpCode.trim() }

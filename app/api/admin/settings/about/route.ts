@@ -61,6 +61,7 @@ export async function PATCH(req: NextRequest) {
       { upsert: true }
     );
 
+    revalidatePath("/");
     revalidatePath("/about");
     revalidatePath("/contact");
 
