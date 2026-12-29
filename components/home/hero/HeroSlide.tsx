@@ -92,8 +92,8 @@ export default function HeroSlide({
           lg:px-8
           ${
             hasMultiple
-              ? "pb-9 sm:pb-12 md:pb-14"
-              : "pb-5 sm:pb-8 md:pb-10"
+              ? "pb-8 sm:pb-10 md:pb-12"
+              : "pb-3.5 sm:pb-7 md:pb-9"
           }
         `}
       >
@@ -101,45 +101,43 @@ export default function HeroSlide({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+          className="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
         >
           {/* Button 1 (Primary — Crisp White on Dark Hero) */}
           <Link
             href={primaryHref}
             className="
               inline-flex
-              min-h-[42px]
+              h-8
               items-center
               justify-center
-              rounded-lg
+              rounded-md
               bg-white
-              px-5
-              py-2.5
-              text-sm
+              px-3.5
+              text-xs
               font-bold
               text-[#0F172A]
-              shadow-lg
+              shadow-md
               shadow-black/25
               transition
               hover:bg-slate-100
               active:scale-[0.98]
-              sm:min-h-[46px]
-              sm:px-6
-              sm:py-2.5
-              md:px-8
-              md:py-3
-              md:text-base
+              sm:h-10
+              sm:px-5
+              sm:text-sm
+              md:h-11
+              md:px-6
             "
           >
             {primaryLabel}
 
             <ArrowRight
               className="
-                ml-2
-                h-4
-                w-4
-                md:h-5
-                md:w-5
+                ml-1.5
+                h-3.5
+                w-3.5
+                sm:h-4
+                sm:w-4
               "
             />
           </Link>
@@ -149,16 +147,15 @@ export default function HeroSlide({
             href={secondaryHref}
             className="
               inline-flex
-              min-h-[42px]
+              h-8
               items-center
               justify-center
-              rounded-lg
+              rounded-md
               border
-              border-white/65
+              border-white/60
               bg-white/15
-              px-5
-              py-2.5
-              text-sm
+              px-3.5
+              text-xs
               font-semibold
               text-white
               backdrop-blur-md
@@ -166,12 +163,11 @@ export default function HeroSlide({
               hover:bg-white
               hover:text-[#0F172A]
               active:scale-[0.98]
-              sm:min-h-[46px]
-              sm:px-6
-              sm:py-2.5
-              md:px-8
-              md:py-3
-              md:text-base
+              sm:h-10
+              sm:px-5
+              sm:text-sm
+              md:h-11
+              md:px-6
             "
           >
             {secondaryLabel}
