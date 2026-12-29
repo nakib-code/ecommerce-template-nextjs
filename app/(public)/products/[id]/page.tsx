@@ -122,6 +122,10 @@ const serializedProduct = {
   variants: Array.isArray(product.variants)
     ? product.variants.map((v) => ({
         sku: v.sku,
+        name:
+          v.name ||
+          [v.size, v.color].filter(Boolean).join(" / ") ||
+          v.sku,
         ...(v.size ? { size: v.size } : {}),
         ...(v.color ? { color: v.color } : {}),
         ...(typeof v.price === "number" ? { price: v.price } : {}),

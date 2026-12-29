@@ -627,6 +627,7 @@ export async function POST(req: NextRequest) {
     // Parse optional variants JSON
     let parsedVariants: Array<{
       sku: string;
+      name: string;
       size?: string;
       color?: string;
       price?: number;
@@ -639,24 +640,36 @@ export async function POST(req: NextRequest) {
         if (Array.isArray(arr)) {
           parsedVariants = arr
             .filter((v) => v && typeof v === "object")
-            .map((v, idx) => ({
-              sku:
+            .map((v, idx) => {
+              const sku =
                 typeof v.sku === "string" && v.sku.trim()
                   ? v.sku.trim().toUpperCase()
-                  : `VAR-${idx + 1}`,
-              ...(typeof v.size === "string" && v.size.trim()
-                ? { size: v.size.trim() }
-                : {}),
-              ...(typeof v.color === "string" && v.color.trim()
-                ? { color: v.color.trim() }
-                : {}),
-              ...(typeof v.price === "number" &&
-              Number.isFinite(v.price) &&
-              v.price > 0
-                ? { price: v.price }
-                : {}),
-              stock: Math.max(0, Math.trunc(Number(v.stock) || 0)),
-            }));
+                  : `VAR-${idx + 1}`;
+              const size =
+                typeof v.size === "string" && v.size.trim()
+                  ? v.size.trim()
+                  : undefined;
+              const color =
+                typeof v.color === "string" && v.color.trim()
+                  ? v.color.trim()
+                  : undefined;
+              const name =
+                typeof v.name === "string" && v.name.trim()
+                  ? v.name.trim()
+                  : [size, color].filter(Boolean).join(" / ") || sku;
+              return {
+                sku,
+                name,
+                ...(size ? { size } : {}),
+                ...(color ? { color } : {}),
+                ...(typeof v.price === "number" &&
+                Number.isFinite(v.price) &&
+                v.price > 0
+                  ? { price: v.price }
+                  : {}),
+                stock: Math.max(0, Math.trunc(Number(v.stock) || 0)),
+              };
+            });
         }
       } catch {
         // Ignore malformed variants JSON
