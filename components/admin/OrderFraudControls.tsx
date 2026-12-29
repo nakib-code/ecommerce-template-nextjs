@@ -88,99 +88,86 @@ export default function OrderFraudControls({ phone }: OrderFraudControlsProps) {
           ? "bg-rose-500"
           : "bg-sky-500";
 
-  const badgeText =
+  const pillColor =
     report?.riskLevel === "safe"
-      ? "text-emerald-700"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
       : report?.riskLevel === "medium"
-        ? "text-amber-700"
+        ? "border-amber-200 bg-amber-50 text-amber-700"
         : report?.riskLevel === "high"
-          ? "text-rose-700"
-          : "text-sky-700";
+          ? "border-rose-200 bg-rose-50 text-rose-700"
+          : "border-sky-200 bg-sky-50 text-sky-700";
 
   return (
     <div
-      className="mt-1.5 space-y-1.5"
+      className="flex items-center gap-1.5"
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Visual Fraud Progress Card after Check */}
-      {report && (
-        <div className="w-48 rounded-md border border-slate-200 bg-slate-50/80 p-2 text-[10px]">
-          <div className="flex items-center justify-between font-bold">
-            <span className={badgeText}>
+      {report ? (
+        <div
+          className={`min-w-[132px] rounded-md border px-2 py-1 text-[11px] ${pillColor}`}
+          title={`Total: ${report.total}, Delivered: ${report.delivered}, Cancelled: ${report.cancelled}`}
+        >
+          <div className="flex items-center justify-between gap-2 font-bold">
+            <span>
               {report.riskLevel === "new"
                 ? isBn
-                  ? "নতুন কাস্টমার"
-                  : "New Customer"
-                : isBn
-                  ? `${report.successRate}% সফল`
-                  : `${report.successRate}% Success`}
+                  ? "নতুন"
+                  : "New"
+                : `${report.successRate}%`}
             </span>
-            <span className="text-slate-500">
-              {isBn ? `মোট ${report.total}` : `Total ${report.total}`}
+            <span className="text-[10px] font-semibold opacity-80">
+              {report.delivered}✓ / {report.cancelled}✕
             </span>
           </div>
-
           {report.successRate !== null && (
-            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-black/10">
               <div
-                className={`h-full rounded-full transition-all ${barColor}`}
-                style={{ width: `${Math.max(4, report.successRate)}%` }}
+                className={`h-full rounded-full ${barColor}`}
+                style={{ width: `${Math.max(5, report.successRate)}%` }}
               />
             </div>
           )}
-
-          <div className="mt-1 flex items-center justify-between text-[10px] text-slate-600">
-            <span>
-              {isBn ? "ডেলিভার্ড:" : "Del:"}{" "}
-              <strong className="text-emerald-700">{report.delivered}</strong>
-            </span>
-            <span>
-              {isBn ? "রিটার্ন:" : "Ret:"}{" "}
-              <strong className="text-rose-600">{report.cancelled}</strong>
-            </span>
-          </div>
         </div>
+      ) : (
+        <button
+          type="button"
+          onClick={handleCheck}
+          disabled={checking}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:border-[#0F172A] hover:bg-slate-50 hover:text-[#0F172A]"
+        >
+          {checking ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+          )}
+          {isBn ? "ফ্রড চেক" : "Check"}
+        </button>
       )}
 
-      {/* Action Buttons */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {!report && (
-          <button
-            type="button"
-            onClick={handleCheck}
-            disabled={checking}
-            className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 transition hover:border-[#0F172A] hover:text-[#0F172A]"
-          >
-            {checking ? (
-              <Loader2 className="h-2.5 w-2.5 animate-spin" />
-            ) : (
-              <ShieldCheck className="h-2.5 w-2.5 text-emerald-600" />
-            )}
-            {isBn ? "ফ্রড চেক" : "Fraud Check"}
-          </button>
-        )}
-
-        {report?.isBlocked ? (
-          <span className="inline-flex items-center gap-1 rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-            <Ban className="h-2.5 w-2.5" />
-            {isBn ? "ব্লকড" : "Blocked"}
-          </span>
-        ) : (
-          <button
-            type="button"
-            onClick={handleBlock}
-            disabled={blocking}
-            className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
-          >
-            {blocking ? (
-              <Loader2 className="h-2.5 w-2.5 animate-spin" />
-            ) : (
-              <Ban className="h-2.5 w-2.5" />
-            )}
-            {isBn ? "ব্লক" : "Block"}
-          </button>
-        )}
-      </div>
+      {report?.isBlocked ? (
+        <span
+          title={isBn ? "ব্লকড নম্বর" : "Blocked"}
+          className="inline-flex h-8 items-center gap-1 rounded-md bg-rose-600 px-2 text-[11px] font-bold text-white"
+        >
+          <Ban className="h-3 w-3" />
+          {isBn ? "ব্লকড" : "Blocked"}
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={handleBlock}
+          disabled={blocking}
+          title={isBn ? "নম্বর ব্লক করুন" : "Block phone"}
+          aria-label={isBn ? "নম্বর ব্লক করুন" : "Block phone"}
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-600 hover:text-white"
+        >
+          {blocking ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Ban className="h-3.5 w-3.5" />
+          )}
+        </button>
+      )}
     </div>
   );
 }

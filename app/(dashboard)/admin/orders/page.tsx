@@ -586,12 +586,125 @@ export default function AdminOrdersPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1050px] text-left text-sm">
+          <>
+            {/* Mobile Clean Card View */}
+            <div className="divide-y divide-slate-100 lg:hidden">
+              {filteredOrders.map((order) => {
+                const p = (order.shippingAddress?.phone || "").replace(
+                  /\D/g,
+                  ""
+                );
+                const cnt = p ? phoneOrderCounts[p] || 0 : 0;
+
+                return (
+                  <div
+                    key={order._id}
+                    onClick={() => setSelectedOrder(order)}
+                    className="cursor-pointer space-y-3 p-4 transition hover:bg-slate-50/70"
+                  >
+                    {/* Top Row: ID + Date + Amount */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-sm font-extrabold text-[#0F172A]">
+                            #{order._id.slice(-8).toUpperCase()}
+                          </span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                              order.isPaid
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            {order.isPaid
+                              ? isBn
+                                ? "পেইড"
+                                : "Paid"
+                              : isBn
+                                ? "বাকি (COD)"
+                                : "Unpaid"}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          {formatDate(order.createdAt)} ·{" "}
+                          {order.orderItems?.length ?? 0}{" "}
+                          {isBn ? "টি পণ্য" : "items"}
+                        </p>
+                      </div>
+
+                      <p className="text-base font-black tabular-nums text-[#0F172A]">
+                        {formatBDT(Number(order.totalPrice))}
+                      </p>
+                    </div>
+
+                    {/* Customer Info */}
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate text-xs font-bold text-[#0F172A]">
+                            {order.user?.name ||
+                              order.shippingAddress?.name ||
+                              "Guest Customer"}
+                          </p>
+                          {cnt > 1 && (
+                            <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                              {isBn ? `রিপিট (${cnt}x)` : `Repeat (${cnt}x)`}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          {order.shippingAddress?.phone ||
+                            order.user?.email ||
+                            order.customerEmail ||
+                            "Guest checkout"}
+                        </p>
+                      </div>
+
+                      <select
+                        value={order.status}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) =>
+                          handleStatusChange(order._id, e.target.value)
+                        }
+                        aria-label="Order status"
+                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold outline-none"
+                      >
+                        {statuses.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Bottom Controls: Fraud Check + Block + View */}
+                    <div className="flex items-center justify-between gap-2">
+                      <OrderFraudControls phone={order.shippingAddress?.phone} />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedOrder(order);
+                        }}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        {isBn ? "দেখুন" : "View"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Clean Table View with Dedicated Fraud Column */}
+            <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[1080px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-3.5 font-semibold">{isBn ? "অর্ডার" : "Order"}</th>
                   <th className="px-5 py-3.5 font-semibold">{isBn ? "কাস্টমার" : "Customer"}</th>
+                  <th className="px-5 py-3.5 font-semibold">{isBn ? "ফ্রড / ঝুঁকি" : "Risk"}</th>
                   <th className="px-5 py-3.5 font-semibold">{isBn ? "তারিখ" : "Date"}</th>
                   <th className="px-5 py-3.5 font-semibold">{isBn ? "মোট টাকা" : "Amount"}</th>
                   <th className="px-5 py-3.5 font-semibold">{isBn ? "পেমেন্ট" : "Payment"}</th>
@@ -652,6 +765,9 @@ export default function AdminOrdersPage() {
                           "Guest checkout"}
                       </p>
                       <PhoneRiskBadges badges={order.phoneRisk?.badges} />
+                    </td>
+
+                    <td className="px-5 py-4">
                       <OrderFraudControls phone={order.shippingAddress?.phone} />
                     </td>
 
@@ -725,13 +841,15 @@ export default function AdminOrdersPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-5 py-3">
           <p className="text-xs text-muted-foreground">
-            Page {pagination.currentPage} of {pagination.totalPages} · Showing{" "}
-            {filteredOrders.length} of {pagination.total} orders
+            {isBn
+              ? `পৃষ্ঠা ${pagination.currentPage} / ${pagination.totalPages} · মোট ${pagination.total}টির মধ্যে ${filteredOrders.length}টি অর্ডার`
+              : `Page ${pagination.currentPage} of ${pagination.totalPages} · Showing ${filteredOrders.length} of ${pagination.total} orders`}
           </p>
 
           {pagination.totalPages > 1 && (
