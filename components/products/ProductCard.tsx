@@ -111,7 +111,7 @@ export default function ProductCard({
         border border-slate-200/90 bg-white
         transition-all duration-300
         hover:-translate-y-0.5
-        hover:border-indigo-300
+        hover:border-slate-400
         hover:shadow-lg
       "
     >
@@ -229,7 +229,7 @@ export default function ProductCard({
               truncate
               text-[10px] font-bold uppercase
               tracking-wider
-              text-indigo-600/80
+              text-slate-400
               sm:text-[11px]
             "
           >
@@ -245,7 +245,7 @@ export default function ProductCard({
                 text-xs font-bold leading-4
                 text-[#0F172A]
                 transition-colors duration-200
-                group-hover:text-[#4F46E5]
+                group-hover:text-slate-600
                 sm:min-h-[40px]
                 sm:text-sm sm:leading-5
               "
@@ -310,7 +310,7 @@ export default function ProductCard({
               px-2.5
               text-[11px] font-bold text-white
               transition-all duration-200
-              hover:bg-[#4F46E5]
+              hover:bg-slate-800
               active:scale-[0.98]
               disabled:cursor-not-allowed
               disabled:bg-slate-300
@@ -338,12 +338,12 @@ export default function ProductCard({
               flex h-9 w-9 shrink-0 items-center
               justify-center
               rounded-lg
-              border border-indigo-200
-              bg-indigo-50
-              text-[#4F46E5]
+              border border-slate-200
+              bg-slate-100
+              text-[#0F172A]
               transition-all duration-200
-              hover:border-[#4F46E5]
-              hover:bg-[#4F46E5]
+              hover:border-[#0F172A]
+              hover:bg-[#0F172A]
               hover:text-white
               active:scale-[0.97]
               disabled:cursor-not-allowed

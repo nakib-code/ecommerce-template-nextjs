@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import {
   ChevronDown,
   ChevronLeft,
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { getActiveFlashSalePricing } from "@/lib/flash-sale";
 import { trackSearch, trackViewItemList } from "@/lib/marketing/tracker";
+import { useLanguage } from "@/providers/LanguageProvider";
 import { useCartHydrated } from "@/store/useCartStore";
 
 import ProductCard from "./ProductCard";
@@ -73,6 +75,8 @@ export default function ProductListing({
   const totalProducts = pagination?.total ?? products.length;
   const totalPages = pagination?.totalPages ?? 1;
   const router = useRouter();
+  const { locale } = useLanguage();
+  const isBn = locale === "bn";
   const filterRef = useRef<HTMLDivElement>(null);
   const hydrated = useCartHydrated();
 
@@ -344,132 +348,79 @@ export default function ProductListing({
   // =========================================
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-5 py-4 sm:py-6">
       {/* =====================================
-          SEARCH + FILTER BAR
+          COMPACT HEADER + SEARCH + FILTER BAR
       ===================================== */}
 
-      <section
-        className="
-          rounded-2xl
-          border
-          border-slate-200
-          bg-white
-          p-3
-          shadow-sm
-          sm:p-4
-        "
-      >
-        <div className="flex w-full items-center gap-2">
-          {/* FULL WIDTH SEARCH */}
-
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="
-                absolute
-                left-3.5
-                top-1/2
-                h-4
-                w-4
-                -translate-y-1/2
-                text-slate-400
-              "
-            />
-
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search products..."
-              className="
-                h-11
-                w-full
-                rounded-xl
-                border-slate-200
-                bg-slate-50
-                pl-10
-                pr-10
-                text-sm
-                shadow-none
-                focus-visible:ring-1
-                focus-visible:ring-black
-              "
-            />
-
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-                className="
-                  absolute
-                  right-3
-                  top-1/2
-                  flex
-                  -translate-y-1/2
-                  items-center
-                  justify-center
-                  text-slate-400
-                  transition-colors
-                  hover:text-black
-                "
-              >
-                <X size={15} />
-              </button>
-            )}
+      <section className="space-y-3">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Title + Count */}
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-black tracking-tight text-[#0F172A] sm:text-2xl">
+              {selectedCategory === "all"
+                ? isBn
+                  ? "সব প্রোডাক্ট"
+                  : "All Products"
+                : selectedCategoryName}
+            </h1>
+            <span className="inline-flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-600">
+              {totalProducts} {isBn ? "টি" : totalProducts === 1 ? "item" : "items"}
+            </span>
           </div>
 
-          {/* FILTER BUTTON */}
+          {/* Search + Filter Controls */}
+          <div className="flex w-full items-center gap-2 lg:max-w-lg">
+            <div className="relative min-w-0 flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
-          <div ref={filterRef} className="relative shrink-0">
-            <Button
-              type="button"
-              onClick={() => setFilterOpen((prev) => !prev)}
-              className="
-                h-11
-                rounded-xl
-                bg-black
-                px-3.5
-                text-sm
-                font-semibold
-                text-white
-                hover:bg-slate-800
-                sm:px-4
-              "
-            >
-              <SlidersHorizontal size={16} />
-
-              <span className="hidden sm:inline">Filter</span>
-
-              {activeFilterCount > 0 && (
-                <span
-                  className="
-                    flex
-                    h-5
-                    min-w-5
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-white
-                    px-1
-                    text-[10px]
-                    font-bold
-                    text-black
-                  "
-                >
-                  {activeFilterCount}
-                </span>
-              )}
-
-              <ChevronDown
-                size={14}
-                className={`
-                  hidden
-                  transition-transform
-                  sm:block
-                  ${filterOpen ? "rotate-180" : ""}
-                `}
+              <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={
+                  isBn ? "প্রোডাক্ট খুঁজুন..." : "Search products..."
+                }
+                className="h-10 w-full rounded-lg border-slate-200 bg-white pl-9 pr-9 text-sm shadow-none focus-visible:ring-1 focus-visible:ring-[#0F172A]"
               />
-            </Button>
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center text-slate-400 transition-colors hover:text-[#0F172A]"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
+            {/* FILTER BUTTON */}
+            <div ref={filterRef} className="relative shrink-0">
+              <Button
+                type="button"
+                onClick={() => setFilterOpen((prev) => !prev)}
+                className="h-10 rounded-lg bg-[#0F172A] px-3.5 text-xs font-bold text-white hover:bg-slate-800 sm:px-4 sm:text-sm"
+              >
+                <SlidersHorizontal size={15} />
+
+                <span className="hidden sm:inline">
+                  {isBn ? "ফিল্টার" : "Filter"}
+                </span>
+
+                {activeFilterCount > 0 && (
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded bg-white px-1 text-[10px] font-bold text-[#0F172A]">
+                    {activeFilterCount}
+                  </span>
+                )}
+
+                <ChevronDown
+                  size={14}
+                  className={`hidden transition-transform sm:block ${
+                    filterOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </Button>
 
             {/* =================================
                 FILTER POPUP
@@ -756,75 +707,73 @@ export default function ProductListing({
               </div>
             )}
           </div>
+          </div>
         </div>
-      </section>
 
-      {/* =====================================
-          RESULTS HEADER
-      ===================================== */}
+        {/* =====================================
+            COMPACT 1-LINE CATEGORY CHIPS SLIDER
+        ===================================== */}
+        {!categoryLoading && categories.length > 0 && (
+          <div className="-mx-4 flex touch-pan-x snap-x snap-mandatory items-center gap-2 overflow-x-auto scroll-smooth px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("all")}
+              className={`inline-flex h-9 shrink-0 snap-start items-center rounded-lg border px-3 text-xs font-bold transition ${
+                selectedCategory === "all"
+                  ? "border-[#0F172A] bg-[#0F172A] text-white shadow-xs"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:text-[#0F172A]"
+              }`}
+            >
+              {isBn ? "সব" : "All"}
+            </button>
 
-      <section
-        className="
-          flex
-          flex-col
-          gap-2
-          sm:flex-row
-          sm:items-end
-          sm:justify-between
-        "
-      >
-        <div>
-          <p
-            className="
-              text-[10px]
-              font-bold
-              uppercase
-              tracking-[0.18em]
-              text-slate-400
-            "
-          >
-            Shop
+            {categories.map((category) => {
+              const active = selectedCategory === category.name;
+              return (
+                <button
+                  key={category._id}
+                  type="button"
+                  onClick={() => setSelectedCategory(category.name)}
+                  className={`inline-flex h-9 shrink-0 snap-start items-center gap-2 rounded-lg border pl-1.5 pr-3 text-xs font-semibold transition ${
+                    active
+                      ? "border-[#0F172A] bg-[#0F172A] text-white shadow-xs"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:text-[#0F172A]"
+                  }`}
+                >
+                  {category.image ? (
+                    <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded bg-slate-100">
+                      <Image
+                        src={category.image}
+                        alt={category.name}
+                        fill
+                        sizes="24px"
+                        className="object-contain p-0.5"
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-[10px] font-bold ${
+                        active
+                          ? "bg-white/15 text-white"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {category.name.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="whitespace-nowrap">{category.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {search.trim() && (
+          <p className="text-xs text-slate-500 sm:text-sm">
+            {isBn ? "সার্চ রেজাল্ট:" : "Results for"}{" "}
+            <span className="font-bold text-[#0F172A]">{search.trim()}</span>
           </p>
-
-          <h1
-            className="
-              mt-1
-              text-2xl
-              font-black
-              tracking-tight
-              text-slate-950
-              sm:text-3xl
-            "
-          >
-            {selectedCategoryName}
-          </h1>
-
-          {search.trim() && (
-            <p className="mt-1 text-sm text-slate-500">
-              Results for{" "}
-              <span className="font-semibold text-slate-800">
-                {search.trim()}
-              </span>
-            </p>
-          )}
-        </div>
-
-        <span
-          className="
-            inline-flex
-            w-fit
-            rounded-full
-            bg-slate-100
-            px-3
-            py-1.5
-            text-[11px]
-            font-bold
-            text-slate-600
-          "
-        >
-          {totalProducts}{" "}
-          {totalProducts === 1 ? "Product" : "Products"}
-        </span>
+        )}
       </section>
 
       {/* =====================================
